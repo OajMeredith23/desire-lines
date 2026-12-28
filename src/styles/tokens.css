@@ -58,7 +58,7 @@
 
   /* Routes on the map. State also changes width and opacity, never only hue. */
   --route: light-dark(var(--palette-rose-600), var(--palette-rose-300));
-  --route-hover: light-dark(var(--palette-rose-700), var(--palette-rose-200));
+  --route-hover: var(--accent);
   --route-selected: light-dark(var(--palette-grey-900), var(--palette-white));
   --route-dimmed: light-dark(var(--palette-grey-500), #7d7d76);
   --route-casing: light-dark(var(--palette-white), var(--palette-grey-950));

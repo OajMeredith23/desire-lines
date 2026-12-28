@@ -33,6 +33,10 @@ export const Place: Story = {
   },
 };
 export const Hovered: Story = { args: { hoveredId: "coast-century" } };
+/** Hovering picks out one of several selected routes. */
+export const PlaceHovered: Story = {
+  args: { ...Place.args, hoveredId: "long-run" },
+};
 export const Empty: Story = { args: { routes: [] } };
 /** Click the line to select it, or the background to clear the selection. */
 export const Interactive: Story = {

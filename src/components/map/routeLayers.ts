@@ -175,10 +175,6 @@ export function routeLayers(options: {
         ...(dashes && { "line-dasharray": dashes }),
       });
     }),
-    line(HOVER_LAYER, idFilter(hoveredId ? [hoveredId] : []), {
-      "line-width": 6,
-      "line-color": token("--route-hover"),
-    }),
     line(SELECTED_LAYERS[0], idFilter(selectedIds), {
       "line-width": 9,
       "line-color": token("--route-casing"),
@@ -186,6 +182,11 @@ export function routeLayers(options: {
     line(SELECTED_LAYERS[1], idFilter(selectedIds), {
       "line-width": 5,
       "line-color": token("--route-selected"),
+    }),
+    // Above the selection, to pick out one route when several are selected.
+    line(HOVER_LAYER, idFilter(hoveredId ? [hoveredId] : []), {
+      "line-width": 6,
+      "line-color": token("--route-hover"),
     }),
     // Invisible and wide, so thin lines are easy to hit.
     line(HIT_LAYER, undefined, { "line-width": 2 * HIT_RADIUS, "line-opacity": 0 }),

@@ -71,6 +71,11 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
     if (id && matchesThrough(clicked, matches, activities).length > 1) setPlace(clicked);
   }
 
+  function hoverActivity(id: string | null) {
+    const match = here.find(({ activities }) => activities.some((a) => a.id === id));
+    setHoveredId(match?.route.id ?? null);
+  }
+
   function goBack() {
     select(null);
     setReturnFocusTo(selectedId);
@@ -120,6 +125,7 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
                 activities={activitiesHere}
                 routeCount={here.length}
                 onBack={goBack}
+                onHover={hoverActivity}
               />
             ) : selected && !place ? (
               <RoutePanel match={selected} onBack={goBack} />

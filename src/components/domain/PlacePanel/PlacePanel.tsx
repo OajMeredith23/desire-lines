@@ -12,6 +12,7 @@ export interface PlacePanelProps {
   activities: readonly ActivitySummary[];
   routeCount: number;
   onBack: () => void;
+  onHover?: (activityId: string | null) => void;
   units?: Units;
 }
 
@@ -19,7 +20,13 @@ export interface PlacePanelProps {
  * Activities that passed through a clicked spot, whichever route they followed.
  * Takes focus when it appears: give it a new `key` for each place.
  */
-export function PlacePanel({ activities, routeCount, onBack, units }: PlacePanelProps) {
+export function PlacePanel({
+  activities,
+  routeCount,
+  onBack,
+  onHover,
+  units,
+}: PlacePanelProps) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -43,7 +50,7 @@ export function PlacePanel({ activities, routeCount, onBack, units }: PlacePanel
         </h2>
         <p className="text-sm text-text-muted">On {count(routeCount, "route")}</p>
       </div>
-      <ActivityList activities={activities} units={units} />
+      <ActivityList activities={activities} onHover={onHover} units={units} />
     </section>
   );
 }

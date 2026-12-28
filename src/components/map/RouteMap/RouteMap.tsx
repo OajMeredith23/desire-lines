@@ -185,12 +185,13 @@ export function RouteMap({
     mapRef.current?.getSource<GeoJSONSource>(SOURCE_ID)?.setData(toFeatures(routes));
   }, [routes, styleVersion]);
 
+  const onlySelected = !place && selectedIds.length === 1 ? selectedIds[0] : null;
   useEffect(() => {
     const map = mapRef.current;
     if (!styleVersion || !map?.getLayer(HOVER_LAYER)) return;
-    const shown = hoveredId && !selectedIds.includes(hoveredId) ? [hoveredId] : NONE;
+    const shown = hoveredId && hoveredId !== onlySelected ? [hoveredId] : NONE;
     map.setFilter(HOVER_LAYER, idFilter(shown));
-  }, [hoveredId, selectedIds, styleVersion]);
+  }, [hoveredId, onlySelected, styleVersion]);
 
   useEffect(() => {
     if (!styleVersion) return;
@@ -210,7 +211,6 @@ export function RouteMap({
     if (styleVersion && map?.getLayer(HOVER_LAYER)) paintSelection(map);
   }, [selectedIds, styleVersion]);
 
-  const onlySelected = !place && selectedIds.length === 1 ? selectedIds[0] : null;
   const showSelected = useEffectEvent(() => {
     const bounds = boundsOf(routes.filter((route) => route.id === onlySelected));
     if (bounds) mapRef.current?.fitBounds(bounds, FIT);

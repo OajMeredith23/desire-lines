@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fixtureRoutes } from "@/fixtures/routes";
+import { idFilter } from "../routeLayers";
 import { BLANK_STYLE } from "../mapConfig";
 import { RouteMap } from "./RouteMap";
 
@@ -80,6 +81,20 @@ test("moves to a selected route, but stays put for a clicked place", async () =>
   expect(mockMap.fitBounds).not.toHaveBeenCalled();
   rerender(<RouteMap routes={fixtureRoutes} selectedIds={selectedIds} />);
   expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
+});
+
+test("hovering picks out one of several selected routes, but not the only one", async () => {
+  const { rerender } = await renderMap();
+  act(() => handlers["style.load"]());
+  const hovered = () =>
+    mockMap.setFilter.mock.calls.findLast(([layer]) => layer === "routes-hover")?.[1];
+  const both = ["seat-run", "long-run"];
+  rerender(<RouteMap routes={fixtureRoutes} selectedIds={both} hoveredId="seat-run" />);
+  expect(hovered()).toEqual(idFilter(["seat-run"]));
+  rerender(
+    <RouteMap routes={fixtureRoutes} selectedIds={["seat-run"]} hoveredId="seat-run" />,
+  );
+  expect(hovered()).toEqual(idFilter([]));
 });
 
 test("falls back to a blank background when the basemap fails", async () => {

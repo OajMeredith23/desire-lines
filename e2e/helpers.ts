@@ -61,3 +61,31 @@ export async function pointOnMap(
     y: box.y + top + height / 2 + (y - (southWest.y + northEast.y) / 2) * scale,
   };
 }
+
+/** Whether the screen shows this exact colour within `reach` pixels of a point. */
+export async function colourNear(
+  page: Page,
+  { x, y }: { x: number; y: number },
+  rgb: [number, number, number],
+  reach = 40,
+): Promise<boolean> {
+  const png = await page.screenshot({
+    clip: { x: x - reach, y: y - reach, width: 2 * reach, height: 2 * reach },
+  });
+  return page.evaluate(
+    async ([base64, [r, g, b]]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === r && data[i + 1] === g && data[i + 2] === b) return true;
+      }
+      return false;
+    },
+    [png.toString("base64"), rgb] as const,
+  );
+}

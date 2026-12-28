@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { fixtureRoutes } from "@/fixtures/routes";
-import { blankBasemap, coloursOnMap, mapReady, pointOnMap } from "./helpers";
+import { blankBasemap, colourNear, coloursOnMap, mapReady, pointOnMap } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await blankBasemap(page);
@@ -68,6 +68,18 @@ test("clicking where routes meet lists every activity through that spot", async 
   await expect(page.getByText("On 2 routes")).toBeVisible();
   await expect(page.getByRole("link", { name: /^View on Strava/ })).toHaveCount(8);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Hovering a card, or tabbing to its link, draws its route in the brand colour.
+  const brand: [number, number, number] = [184, 19, 90];
+  await page.mouse.move(0, 0);
+  await expect.poll(() => colourNear(page, { x, y }, brand)).toBe(false);
+  await page.getByRole("article").first().hover();
+  await expect.poll(() => colourNear(page, { x, y }, brand)).toBe(true);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => colourNear(page, { x, y }, brand)).toBe(false);
+  await page.getByRole("article").last().getByRole("link").focus();
+  await expect.poll(() => colourNear(page, { x, y }, brand)).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("hover.png") });
 
   // Filters apply to the clicked spot as well.
   await page.getByRole("button", { name: "Long", exact: true }).click();
