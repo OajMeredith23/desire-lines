@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, MapPin } from "lucide-react";
+import { Compass, Download, MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
 import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
@@ -14,6 +14,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
+import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
+import { RideIdeas } from "./RideIdeas";
 import { matchesThrough } from "@/domain/passesThrough";
 import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
 import { useRouteDetails, type SaveDetails } from "./useRouteDetails";
@@ -30,6 +32,9 @@ export interface RouteExplorerProps {
   detailsDamaged?: boolean;
   onSaveDetails: SaveDetails;
 }
+
+/** Stands for the button that opens the ideas, where a route's id is expected. */
+const IDEAS_BUTTON = "ideas";
 
 export function RouteExplorer({
   routes: loadedRoutes,
@@ -51,6 +56,11 @@ export function RouteExplorer({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [ideasOpen, setIdeasOpen] = useState(false);
+  const [choice, setChoice] = useState(DEFAULT_CHOICE);
+  const [ideasPage, setIdeasPage] = useState(0);
+  // The route opened from the ideas, which going back returns to.
+  const [idea, setIdea] = useState<string | null>(null);
 
   const matches = useMemo(
     () => filterRoutes(routes, activities, filters),
@@ -117,7 +127,34 @@ export function RouteExplorer({
     setReturnFocusTo(null);
   }
 
+  function openIdeas() {
+    setChoice(readChoice());
+    setIdeasPage(0);
+    setIdea(null);
+    setIdeasOpen(true);
+  }
+
+  function closeIdeas() {
+    setIdeasOpen(false);
+    setIdea(null);
+    setReturnFocusTo(IDEAS_BUTTON);
+  }
+
+  function openIdea(id: string) {
+    // The ideas ignore the map's filters, which could hide the route.
+    if (!matches.some((match) => match.route.id === id)) setFilters(NO_FILTERS);
+    select(id);
+    setIdea(id);
+    setIdeasOpen(false);
+  }
+
   function goBack() {
+    if (idea) {
+      select(null);
+      setIdea(idea);
+      setIdeasOpen(true);
+      return;
+    }
     if (openRoute && place) {
       setOpened(null);
       setReturnFocusTo(opened);
@@ -133,6 +170,7 @@ export function RouteExplorer({
     setOpened(null);
     setHoveredId(null);
     setReturnFocusTo(null);
+    setIdea(null);
     if (id) setPanelOpen(true);
   }
 
@@ -141,6 +179,25 @@ export function RouteExplorer({
       actions={<ThemeToggle />}
       panelOpen={panelOpen}
       onPanelOpenChange={setPanelOpen}
+      screen={
+        ideasOpen && (
+          <RideIdeas
+            routes={routes}
+            activities={activities}
+            choice={choice}
+            onChoiceChange={(next) => {
+              setChoice(next);
+              saveChoice(next);
+              setIdeasPage(0);
+            }}
+            page={ideasPage}
+            onPageChange={setIdeasPage}
+            onOpen={openIdea}
+            onClose={closeIdeas}
+            autoFocusId={idea}
+          />
+        )
+      }
       panel={
         <div className="flex flex-col gap-4">
           <SyncStatus lastSync={lastSync} onSync={onSync} />
@@ -163,6 +220,17 @@ export function RouteExplorer({
                   be shown or changed. The README explains how to restore a backup.
                 </p>
               )}
+              {/* Shown again when the ideas close, so that it can take focus back. */}
+              {!openRoute && here.length === 0 && !ideasOpen && (
+                <Button
+                  variant="primary"
+                  autoFocus={returnFocusTo === IDEAS_BUTTON}
+                  onClick={openIdeas}
+                >
+                  <Compass aria-hidden className="size-4" />
+                  Where shall I ride?
+                </Button>
+              )}
               <FilterBar
                 value={filters}
                 onValueChange={setFilters}
@@ -178,9 +246,11 @@ export function RouteExplorer({
                   match={openRoute}
                   onBack={goBack}
                   backLabel={
-                    place
-                      ? `${count(activitiesHere.length, "activity", "activities")} through here`
-                      : undefined
+                    idea
+                      ? "Ride ideas"
+                      : place
+                        ? `${count(activitiesHere.length, "activity", "activities")} through here`
+                        : undefined
                   }
                   onSaveDetails={
                     canSaveDetails
