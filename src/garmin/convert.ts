@@ -1,5 +1,4 @@
-import { SPORT_LABELS } from "@/domain/labels";
-import type { Activity, Position, Sport } from "@/domain/types";
+import type { Activity, Position } from "@/domain/types";
 
 /** The parts of Garmin's activity summary that we use. */
 export interface GarminActivity {
@@ -17,14 +16,10 @@ export interface GarminActivity {
   elevationGain?: number | null;
 }
 
-/** Null for activities that did not happen at a real place, such as virtual rides. */
-export function toSport(typeKey: string): Sport | null {
-  if (/virtual|indoor|treadmill/.test(typeKey)) return null;
-  if (/cycling|biking|cyclocross|bmx/.test(typeKey)) return "ride";
-  if (/running/.test(typeKey)) return "run";
-  if (/walking/.test(typeKey)) return "walk";
-  if (/hiking/.test(typeKey)) return "hike";
-  return "other";
+/** Bike rides at a real place, so not virtual or indoor ones. */
+export function isRide(typeKey: string): boolean {
+  if (/virtual|indoor|motor/.test(typeKey)) return false;
+  return /cycling|biking|e_bike|cyclocross|bmx|mtb/.test(typeKey);
 }
 
 /** Null when there is nothing to draw on a map. */
@@ -32,14 +27,12 @@ export function toActivity(
   garmin: GarminActivity,
   geometry: Position[],
 ): Activity | null {
-  const sport = toSport(garmin.activityType.typeKey);
-  if (!sport || geometry.length < 2) return null;
+  if (!isRide(garmin.activityType.typeKey) || geometry.length < 2) return null;
   return {
     id: `garmin-${garmin.activityId}`,
     source: "garmin",
     sourceUrl: `https://connect.garmin.com/app/activity/${garmin.activityId}`,
-    name: garmin.activityName || SPORT_LABELS[sport],
-    sport,
+    name: garmin.activityName || "Ride",
     startedAt: garmin.startTimeLocal.replace(" ", "T"),
     distance: garmin.distance ?? 0,
     duration: garmin.movingDuration ?? garmin.duration ?? 0,

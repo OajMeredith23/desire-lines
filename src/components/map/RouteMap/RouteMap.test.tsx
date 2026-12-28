@@ -62,9 +62,11 @@ const click = (metresToEdge: number) => ({
 test("clicking reports the route and area, or null for the background", async () => {
   const onSelect = jest.fn();
   await renderMap({ onSelect });
-  mockMap.queryRenderedFeatures.mockReturnValueOnce([{ properties: { id: "seat-run" } }]);
+  mockMap.queryRenderedFeatures.mockReturnValueOnce([
+    { properties: { id: "seat-loop" } },
+  ]);
   act(() => handlers.click(click(80)));
-  expect(onSelect).toHaveBeenLastCalledWith("seat-run", {
+  expect(onSelect).toHaveBeenLastCalledWith("seat-loop", {
     centre: [-3.2, 55.9],
     radius: 80,
   });
@@ -80,7 +82,7 @@ test("moves to a selected route, but stays put for a clicked place", async () =>
   const { rerender } = await renderMap();
   mockMap.fitBounds.mockClear();
   const place = { centre: [-3.2, 55.9] as [number, number], radius: 25 };
-  const selectedIds = ["seat-run"];
+  const selectedIds = ["seat-loop"];
   rerender(
     <RouteMap
       routes={fixtureRoutes}
@@ -105,22 +107,22 @@ test("hovering picks out one of several selected routes, but not the only one", 
   act(() => handlers["style.load"]());
   const hovered = () =>
     mockMap.setFilter.mock.calls.findLast(([layer]) => layer === "routes-hover")?.[1];
-  const both = ["seat-run", "long-run"];
+  const both = ["seat-loop", "water-of-leith"];
   rerender(
     <RouteMap
       routes={fixtureRoutes}
       activities={fixtureActivities}
       selectedIds={both}
-      hoveredId="seat-run"
+      hoveredId="seat-loop"
     />,
   );
-  expect(hovered()).toEqual(idFilter(["seat-run"]));
+  expect(hovered()).toEqual(idFilter(["seat-loop"]));
   rerender(
     <RouteMap
       routes={fixtureRoutes}
       activities={fixtureActivities}
-      selectedIds={["seat-run"]}
-      hoveredId="seat-run"
+      selectedIds={["seat-loop"]}
+      hoveredId="seat-loop"
     />,
   );
   expect(hovered()).toEqual(idFilter([]));

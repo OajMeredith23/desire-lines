@@ -1,4 +1,4 @@
-import type { Activity, Position, Route, Sport, Tag } from "@/domain/types";
+import type { Activity, Position, Route, Tag } from "@/domain/types";
 
 /*
  * Invented data for Storybook, tests and the demo page. The paths are drawn by
@@ -48,7 +48,6 @@ interface Outing {
 interface Sketch {
   id: string;
   name: string;
-  sport: Sport;
   metresPerSecond: number;
   climbing: number;
   points: Position[];
@@ -59,7 +58,6 @@ const sketches: Sketch[] = [
   {
     id: "canal-commute",
     name: "Canal to work",
-    sport: "ride",
     metresPerSecond: 5.6,
     climbing: 38,
     points: [
@@ -82,7 +80,6 @@ const sketches: Sketch[] = [
   {
     id: "coast-century",
     name: "East Lothian coast",
-    sport: "ride",
     metresPerSecond: 7.4,
     climbing: 640,
     points: [
@@ -115,7 +112,6 @@ const sketches: Sketch[] = [
   {
     id: "pentland-ride",
     name: "Pentlands loop",
-    sport: "ride",
     metresPerSecond: 6.5,
     climbing: 520,
     points: [
@@ -136,10 +132,9 @@ const sketches: Sketch[] = [
     ],
   },
   {
-    id: "seat-run",
+    id: "seat-loop",
     name: "Arthur's Seat circuit",
-    sport: "run",
-    metresPerSecond: 3.1,
+    metresPerSecond: 6.1,
     climbing: 112,
     points: [
       [-3.172, 55.951],
@@ -153,15 +148,14 @@ const sketches: Sketch[] = [
     outings: [
       { startedAt: "2026-06-06T07:15:00", name: "Easy lap" },
       { startedAt: "2026-05-30T07:20:00", name: "Tempo laps", tags: ["workout"] },
-      { startedAt: "2026-01-11T09:10:00", name: "New year shuffle" },
+      { startedAt: "2026-01-11T09:10:00", name: "New year spin" },
       { startedAt: "2025-10-19T08:30:00", name: "Sunday lap" },
     ],
   },
   {
-    id: "leith-10k",
-    name: "Waterfront run",
-    sport: "run",
-    metresPerSecond: 3.7,
+    id: "waterfront",
+    name: "Waterfront loop",
+    metresPerSecond: 6.9,
     climbing: 24,
     points: [
       [-3.17, 55.976],
@@ -180,10 +174,9 @@ const sketches: Sketch[] = [
     ],
   },
   {
-    id: "long-run",
+    id: "water-of-leith",
     name: "Water of Leith",
-    sport: "run",
-    metresPerSecond: 2.9,
+    metresPerSecond: 5.2,
     climbing: 165,
     points: [
       [-3.17, 55.973],
@@ -201,10 +194,9 @@ const sketches: Sketch[] = [
     ],
   },
   {
-    id: "hermitage-walk",
+    id: "hermitage",
     name: "Hermitage and Blackford Hill",
-    sport: "walk",
-    metresPerSecond: 1.3,
+    metresPerSecond: 4.2,
     climbing: 96,
     points: [
       [-3.202, 55.92],
@@ -215,15 +207,14 @@ const sketches: Sketch[] = [
       [-3.202, 55.92],
     ],
     outings: [
-      { startedAt: "2026-05-24T15:10:00", name: "Sunday stroll" },
-      { startedAt: "2025-12-26T11:30:00", name: "Boxing Day walk" },
+      { startedAt: "2026-05-24T15:10:00", name: "Sunday potter" },
+      { startedAt: "2025-12-26T11:30:00", name: "Boxing Day ride" },
     ],
   },
   {
-    id: "ridge-hike",
+    id: "ridge",
     name: "Pentland ridge",
-    sport: "hike",
-    metresPerSecond: 1.1,
+    metresPerSecond: 3.6,
     climbing: 780,
     points: [
       [-3.215, 55.868],
@@ -246,20 +237,19 @@ const sketches: Sketch[] = [
     ],
   },
   {
-    id: "island-paddle",
-    name: "Cramond paddle",
-    sport: "other",
-    metresPerSecond: 1.6,
+    id: "cramond",
+    name: "Cramond spin",
+    metresPerSecond: 5.4,
     climbing: 0,
     points: [
-      [-3.297, 55.98],
-      [-3.288, 55.987],
-      [-3.283, 55.994],
-      [-3.291, 55.997],
-      [-3.299, 55.99],
-      [-3.297, 55.98],
+      [-3.297, 55.977],
+      [-3.306, 55.972],
+      [-3.318, 55.968],
+      [-3.312, 55.962],
+      [-3.299, 55.966],
+      [-3.297, 55.977],
     ],
-    outings: [{ startedAt: "2026-06-01T17:40:00", name: "Evening paddle" }],
+    outings: [{ startedAt: "2026-06-01T17:40:00", name: "Evening spin" }],
   },
 ];
 
@@ -276,7 +266,6 @@ export const fixtureRoutes: Route[] = sketches.map((sketch) => {
       source: "strava",
       sourceUrl: `https://www.strava.com/activities/${sketch.id}-${index + 1}`,
       name: outing.name ?? sketch.name,
-      sport: sketch.sport,
       startedAt: outing.startedAt,
       distance,
       duration: Math.round(distance / (sketch.metresPerSecond * (1 - index * 0.015))),
@@ -290,7 +279,6 @@ export const fixtureRoutes: Route[] = sketches.map((sketch) => {
   return {
     id: sketch.id,
     name: sketch.name,
-    sport: sketch.sport,
     geometry,
     activityIds,
   };

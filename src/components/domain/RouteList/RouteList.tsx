@@ -7,7 +7,6 @@ import { formatDistance } from "@/domain/format";
 import { count } from "@/domain/labels";
 import type { Units } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { SportIcon } from "../SportIcon";
 
 export interface RouteListProps {
   matches: readonly RouteMatch[];
@@ -55,7 +54,6 @@ export function RouteList({
               route.id === hoveredId && "bg-surface-hover",
             )}
           >
-            <SportIcon sport={route.sport} />
             <span className="min-w-0 grow">
               <span className="block truncate text-sm font-medium">{route.name}</span>
               <span className="block text-sm text-text-muted">

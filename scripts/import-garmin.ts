@@ -1,4 +1,4 @@
-// Imports outdoor activities from Garmin into .data/garmin. Run: npm run import:garmin
+// Imports bike rides from Garmin into .data/garmin. Run: npm run import:garmin
 import { groupRoutes } from "@/domain/groupRoutes";
 import { createGarminClient } from "@/garmin/client";
 import { importActivities } from "@/garmin/importActivities";
@@ -23,7 +23,7 @@ async function main() {
     `\nReady for the map: ${result.imported} (${result.downloaded} new downloads)`,
   );
   console.log(
-    `Left out: ${result.notOutdoors} virtual or indoor, ${result.withoutGps} without GPS`,
+    `Left out: ${result.notRides} other sports, virtual or indoor, ${result.withoutGps} without GPS`,
   );
   if (result.failed) console.log(`Could not be read: ${result.failed}`);
   const repeats = groupRoutes((await store.readActivities()) ?? []).map(

@@ -7,7 +7,6 @@ function activity(id: string, overrides: Partial<Activity> = {}): Activity {
     source: "strava",
     sourceUrl: `https://www.strava.com/activities/${id}`,
     name: id,
-    sport: "ride",
     startedAt: "2026-05-02T08:00:00",
     distance: 10_000,
     duration: 1800,
@@ -21,7 +20,6 @@ function activity(id: string, overrides: Partial<Activity> = {}): Activity {
 const route = (id: string, ...activityIds: string[]): Route => ({
   id,
   name: id,
-  sport: "ride",
   geometry: [],
   activityIds,
 });

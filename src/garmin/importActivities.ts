@@ -1,6 +1,6 @@
 import type { Activity, Position } from "@/domain/types";
 import { GarminError, type GarminClient } from "./client";
-import { toActivity, toSport } from "./convert";
+import { isRide, toActivity } from "./convert";
 import type { GarminStore } from "./store";
 import { readTrack, simplify } from "./track";
 
@@ -12,8 +12,8 @@ export interface ImportResult {
   imported: number;
   /** Files fetched this time. The rest were already on disk. */
   downloaded: number;
-  /** Virtual and indoor activities. */
-  notOutdoors: number;
+  /** Other sports, and virtual or indoor rides. */
+  notRides: number;
   withoutGps: number;
   /** Files that could not be fetched or read. The next import tries again. */
   failed: number;
@@ -31,17 +31,17 @@ export async function importActivities(
   onProgress?: (done: number, total: number) => void,
 ): Promise<ImportResult> {
   const all = await client.listActivities();
-  const outdoors = all.filter(({ activityType }) => toSport(activityType.typeKey));
+  const rides = all.filter(({ activityType }) => isRide(activityType.typeKey));
   const result: ImportResult = {
     imported: 0,
     downloaded: 0,
-    notOutdoors: all.length - outdoors.length,
+    notRides: all.length - rides.length,
     withoutGps: 0,
     failed: 0,
   };
   const activities: Activity[] = [];
 
-  for (const [index, garmin] of outdoors.entries()) {
+  for (const [index, garmin] of rides.entries()) {
     try {
       const saved = await store.readFit(garmin.activityId);
       // After an early stop, still use everything already on disk.
@@ -66,7 +66,7 @@ export async function importActivities(
         result.failed++;
       }
     }
-    onProgress?.(index + 1, outdoors.length);
+    onProgress?.(index + 1, rides.length);
   }
 
   result.imported = activities.length;

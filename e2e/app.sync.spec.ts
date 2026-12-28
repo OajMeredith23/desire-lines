@@ -42,7 +42,8 @@ test.beforeAll(async () => {
         distance: 14000,
         duration: 2400,
       }));
-      return void response.end(JSON.stringify(list));
+      const run = { ...list[0], activityId: 9, activityType: { typeKey: "running" } };
+      return void response.end(JSON.stringify([run, ...list]));
     }
     response.end(zipFile("ride.fit", fitFile(paths[Number(url.split("/").pop())])));
   });

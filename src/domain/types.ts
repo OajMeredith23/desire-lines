@@ -4,9 +4,6 @@ import type { NumberRange } from "@/lib/range";
 /** Where an activity came from. */
 export type Source = "garmin" | "strava";
 
-export const SPORTS = ["ride", "run", "walk", "hike", "other"] as const;
-export type Sport = (typeof SPORTS)[number];
-
 export const TAGS = ["commute", "race", "workout", "long"] as const;
 export type Tag = (typeof TAGS)[number];
 
@@ -19,14 +16,13 @@ export interface Place {
   radius: number;
 }
 
-/** What we show about one recorded outing. Independent of provider. */
+/** What we show about one recorded ride. Independent of provider. */
 export interface ActivitySummary {
   id: string;
   source: Source;
   /** Page for this activity on the source platform. */
   sourceUrl: string;
   name: string;
-  sport: Sport;
   /** Local wall-clock time where it happened: `YYYY-MM-DDTHH:mm:ss`, no zone. */
   startedAt: string;
   /** Metres. */
@@ -38,7 +34,7 @@ export interface ActivitySummary {
   tags: Tag[];
 }
 
-/** An outing with its recorded path. Importers map onto this shape. */
+/** A ride with its recorded path. Importers map onto this shape. */
 export interface Activity extends ActivitySummary {
   geometry: Position[];
 }
@@ -47,7 +43,6 @@ export interface Activity extends ActivitySummary {
 export interface Route {
   id: string;
   name: string;
-  sport: Sport;
   geometry: Position[];
   activityIds: string[];
 }

@@ -1,4 +1,4 @@
-import { toActivity, toSport, type GarminActivity } from "./convert";
+import { isRide, toActivity, type GarminActivity } from "./convert";
 
 const ride: GarminActivity = {
   activityId: 123,
@@ -21,7 +21,6 @@ test("converts a Garmin activity, keeping its local start time", () => {
     source: "garmin",
     sourceUrl: "https://connect.garmin.com/app/activity/123",
     name: "Lunch ride",
-    sport: "ride",
     startedAt: "2026-05-02T23:30:00",
     distance: 30_123.4,
     duration: 3800.6,
@@ -56,18 +55,26 @@ test("skips activities that cannot be drawn", () => {
 });
 
 test.each([
-  ["road_biking", "ride"],
-  ["cycling", "ride"],
-  ["gravel_cycling", "ride"],
-  ["cyclocross", "ride"],
-  ["mountain_biking", "ride"],
-  ["trail_running", "run"],
-  ["walking", "walk"],
-  ["hiking", "hike"],
-  ["kayaking_v2", "other"],
-  ["virtual_ride", null],
-  ["indoor_cycling", null],
-  ["treadmill_running", null],
-])("treats %s as %s", (type, sport) => {
-  expect(toSport(type)).toBe(sport);
+  "road_biking",
+  "cycling",
+  "gravel_cycling",
+  "cyclocross",
+  "mountain_biking",
+  "e_bike_fitness",
+  "e_bike_mountain",
+  "enduro_mtb",
+])("%s is a ride", (type) => {
+  expect(isRide(type)).toBe(true);
+});
+
+test.each([
+  "trail_running",
+  "walking",
+  "hiking",
+  "kayaking_v2",
+  "motorcycling",
+  "virtual_ride",
+  "indoor_cycling",
+])("%s is not a ride", (type) => {
+  expect(isRide(type)).toBe(false);
 });

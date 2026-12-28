@@ -4,7 +4,6 @@ import { TAG_LABELS } from "@/domain/labels";
 import type { ActivitySummary, Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { SourceLink } from "../SourceLink";
-import { SportIcon } from "../SportIcon";
 import { Stat } from "../Stat";
 
 export interface ActivityCardProps {
@@ -16,7 +15,6 @@ export function ActivityCard({ activity, units }: ActivityCardProps) {
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border p-4">
       <div className="flex items-start gap-3">
-        <SportIcon sport={activity.sport} />
         <div className="min-w-0 grow">
           <h3 className="font-medium break-words">{activity.name}</h3>
           <p className="text-sm text-text-muted">

@@ -34,7 +34,6 @@ export function groupRoutes(activities: readonly Activity[]): Route[] {
     let best: (typeof groups)[number] | undefined;
     let bestScore = SAME_ROUTE;
     for (const group of groups) {
-      if (group.members[0].sport !== activity.sport) continue;
       const score = similarity(footprint, group.footprint, bestScore);
       if (score >= bestScore) [best, bestScore] = [group, score];
     }
@@ -48,7 +47,6 @@ export function groupRoutes(activities: readonly Activity[]): Route[] {
     .map(({ first, newestFirst }) => ({
       id: `route-${first.id}`,
       name: newestFirst[0].name,
-      sport: first.sport,
       geometry: first.geometry,
       activityIds: newestFirst.map((activity) => activity.id),
     }));

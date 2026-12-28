@@ -58,7 +58,7 @@ test("selecting a route shows its activities with source links", async ({ page }
 test("clicking where routes meet lists every activity through that spot", async ({
   page,
 }) => {
-  // The canal commute crosses the Water of Leith run here.
+  // The canal commute crosses the Water of Leith ride here.
   const { x, y } = await pointOnMap(page, fixtureRoutes, [-3.25003, 55.92865]);
   const heading = page.getByRole("heading", { name: "8 activities through here" });
   await expect(async () => {
@@ -92,21 +92,21 @@ test("clicking where routes meet lists every activity through that spot", async 
 });
 
 test("the same journey works with only the keyboard", async ({ page }) => {
-  const route = page.getByRole("button", { name: /Waterfront run/ });
+  const route = page.getByRole("button", { name: /Waterfront loop/ });
   for (let i = 0; i < 40; i++) {
     if (await route.evaluate((element) => element === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
   await expect(route).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Waterfront run" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Waterfront loop" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Enter");
   await expect(route).toBeFocused();
 });
 
 test("a filter that hides the selected route returns to the list", async ({ page }) => {
-  await page.getByRole("button", { name: /Cramond paddle/ }).click();
+  await page.getByRole("button", { name: /Cramond spin/ }).click();
   await page.getByRole("button", { name: "Race", exact: true }).click();
   await expect(page.getByRole("list", { name: "Routes" })).toBeVisible();
 });

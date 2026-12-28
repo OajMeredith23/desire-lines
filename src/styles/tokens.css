@@ -57,26 +57,13 @@
   --success: light-dark(var(--palette-green-700), var(--palette-green-300));
 
   /* Routes on the map. State also changes width and opacity, never only hue. */
-  --route: light-dark(var(--palette-rose-600), var(--palette-rose-300));
-  --route-often: light-dark(#ff1f7a, #ffd0e2);
+  --route: light-dark(#1b5dbf, #8bb8ff);
+  /* What --route builds up to where many rides overlap. */
+  --route-often: light-dark(#008cff, #d6e6ff);
   --route-hover: var(--accent);
   --route-selected: light-dark(var(--palette-grey-900), var(--palette-white));
   --route-dimmed: light-dark(var(--palette-grey-500), #7d7d76);
   --route-casing: light-dark(var(--palette-white), var(--palette-grey-950));
-
-  /* Sports. Each is also given its own icon and line pattern. */
-  --sport-ride: light-dark(#1b5dbf, #8bb8ff);
-  --sport-run: light-dark(#b8135a, #ff8fba);
-  --sport-walk: light-dark(#8a5200, #f0b866);
-  --sport-hike: light-dark(#1d6b38, #7fd69a);
-  --sport-other: light-dark(#5f5f5a, #b9b9b3);
-
-  /* What each builds up to on the map where many activities overlap. */
-  --sport-ride-often: light-dark(#008cff, #d6e6ff);
-  --sport-run-often: light-dark(#ff1f7a, #ffd0e2);
-  --sport-walk-often: light-dark(#e07b00, #ffe3b8);
-  --sport-hike-often: light-dark(#00a344, #c8f5d6);
-  --sport-other-often: light-dark(#7a7a72, #f1f1ee);
 
   --elevation-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06);
   --elevation-overlay: 0 4px 12px rgb(0 0 0 / 0.1), 0 12px 32px rgb(0 0 0 / 0.14);

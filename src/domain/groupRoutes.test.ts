@@ -1,5 +1,5 @@
 import { groupRoutes } from "./groupRoutes";
-import type { Activity, Position, Sport } from "./types";
+import type { Activity, Position } from "./types";
 
 // At this latitude, 0.001 degrees is about 111 m north or 62 m east.
 const START: Position = [-3.2, 55.9];
@@ -32,13 +32,12 @@ let nextDay = 1;
 beforeEach(() => (nextDay = 1));
 
 /** Each activity is a day later than the one before. */
-function activity(id: string, geometry: Position[], sport: Sport = "ride"): Activity {
+function activity(id: string, geometry: Position[]): Activity {
   return {
     id,
     source: "garmin",
     sourceUrl: "",
     name: `Name of ${id}`,
-    sport,
     startedAt: `2026-05-${String(nextDay++).padStart(2, "0")}T08:00:00`,
     distance: 0,
     duration: 0,
@@ -98,12 +97,6 @@ test("a parallel road is a separate route", () => {
   expect(groups(activity("a", road), activity("b", parallel))).toHaveLength(2);
 });
 
-test("different sports are kept apart", () => {
-  expect(groups(activity("a", loop, "ride"), activity("b", loop, "walk"))).toHaveLength(
-    2,
-  );
-});
-
 test("a route keeps its id when repeated, and takes the newest name", () => {
   const first = activity("first", loop);
   const second = activity("second", recordedAgain(loop));
@@ -113,7 +106,6 @@ test("a route keeps its id when repeated, and takes the newest name", () => {
   expect(after).toEqual({
     id: "route-first",
     name: "Name of second",
-    sport: "ride",
     geometry: loop,
     activityIds: ["second", "first"],
   });
