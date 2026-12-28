@@ -78,7 +78,11 @@ export function RoutePanel({
         </p>
       </div>
       {onSaveDetails && (
-        <RouteDetailsEditor key={route.id} route={route} onSave={onSaveDetails} />
+        <RouteDetailsEditor
+          key={`details-${route.id}`}
+          route={route}
+          onSave={onSaveDetails}
+        />
       )}
       <dl className="grid grid-cols-3 gap-2">
         <Stat label="Times" value={String(activities.length)} />
@@ -87,7 +91,7 @@ export function RoutePanel({
       </dl>
       {route.profile && (
         <ElevationGraph
-          key={route.id}
+          key={`elevation-${route.id}`}
           profile={route.profile}
           onRead={readOut}
           units={units}

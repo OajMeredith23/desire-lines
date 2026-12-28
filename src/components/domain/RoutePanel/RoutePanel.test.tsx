@@ -17,6 +17,21 @@ test("leaves the elevation graph out when there are no heights", () => {
   expect(screen.queryByText("Elevation")).not.toBeInTheDocument();
 });
 
+test("moving to another route replaces its controls and its graph", () => {
+  const log = jest.spyOn(console, "error").mockImplementation(() => {});
+  const [first, second] = matches;
+  const show = (match: typeof first) => (
+    <RoutePanel match={match} onBack={jest.fn()} onSaveDetails={jest.fn()} />
+  );
+  const { rerender } = render(show(first));
+  rerender(show(second));
+  expect(screen.getAllByRole("figure")).toHaveLength(1);
+  expect(screen.getAllByRole("button", { name: "Favourite" })).toHaveLength(1);
+  // React warns here when two parts of the panel could be mistaken for each other.
+  expect(log).not.toHaveBeenCalled();
+  log.mockRestore();
+});
+
 test("reports the place being read out, and when that ends", () => {
   const match = matches.find(({ route }) => route.name === "Water of Leith")!;
   const onSpot = jest.fn();
