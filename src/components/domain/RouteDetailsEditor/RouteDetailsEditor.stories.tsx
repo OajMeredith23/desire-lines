@@ -11,6 +11,7 @@ const filled: RouteDetails = {
   name: "Canal and back roads",
   note: "Great café at halfway. Muddy after rain.",
   hidden: false,
+  surface: "gravel",
 };
 
 const saves: RouteDetailsEditorProps["onSave"] = async () => undefined;

@@ -19,6 +19,12 @@ test("shows the details, and each toggle can be undone", async () => {
   expect(onSave).toHaveBeenLastCalledWith({ favourite: false });
   await userEvent.click(screen.getByRole("checkbox", { name: /Don't suggest/ }));
   expect(onSave).toHaveBeenLastCalledWith({ hidden: true });
+  expect(screen.getByRole("button", { name: "Road" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Gravel" }));
+  expect(onSave).toHaveBeenLastCalledWith({ surface: "gravel" });
 });
 
 test("saves a trimmed name and note, then closes", async () => {

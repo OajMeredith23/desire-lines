@@ -1,10 +1,11 @@
-import type { Route, RouteDetails } from "./types";
+import { SURFACES, type Route, type RouteDetails, type Surface } from "./types";
 
 export const NO_DETAILS: RouteDetails = {
   favourite: false,
   name: "",
   note: "",
   hidden: false,
+  surface: null,
 };
 
 /**
@@ -46,7 +47,12 @@ export function changeDetails(
     ...changes,
   };
   const others = saved.filter((_, i) => owners[i] !== route.id);
-  const isEmpty = !details.favourite && !details.name && !details.note && !details.hidden;
+  const isEmpty =
+    !details.favourite &&
+    !details.name &&
+    !details.note &&
+    !details.hidden &&
+    !details.surface;
   return isEmpty
     ? others
     : [...others, { rideIds: route.activityIds.toReversed(), ...details }];
@@ -72,6 +78,7 @@ function merge(entries: readonly RouteDetails[]): RouteDetails {
     name: entries.find(({ name }) => name)?.name ?? "",
     note: [...new Set(notes)].join("\n"),
     hidden: entries.every(({ hidden }) => hidden),
+    surface: entries.find(({ surface }) => surface)?.surface ?? null,
   };
 }
 
@@ -79,10 +86,14 @@ export const NAME_LENGTH = 80;
 /** Long enough to hold two notes that were joined. */
 export const NOTE_LENGTH = 1000;
 
+export function isSurface(value: unknown): value is Surface {
+  return SURFACES.some((surface) => surface === value);
+}
+
 /** Keeps only known fields. Null if any has the wrong type or is too long. */
 export function readChanges(input: unknown): Partial<RouteDetails> | null {
   if (typeof input !== "object" || input === null) return null;
-  const { favourite, hidden, name, note } = input as Record<string, unknown>;
+  const { favourite, hidden, name, note, surface } = input as Record<string, unknown>;
   const isFlag = (value: unknown) => value === undefined || typeof value === "boolean";
   const isText = (value: unknown, longest: number) =>
     value === undefined || (typeof value === "string" && value.length <= longest);
@@ -90,9 +101,12 @@ export function readChanges(input: unknown): Partial<RouteDetails> | null {
     isFlag(favourite) &&
     isFlag(hidden) &&
     isText(name, NAME_LENGTH) &&
-    isText(note, NOTE_LENGTH);
+    isText(note, NOTE_LENGTH) &&
+    (surface === undefined || surface === null || isSurface(surface));
   if (!valid) return null;
   return Object.fromEntries(
-    Object.entries({ favourite, hidden, name, note }).filter(([, v]) => v !== undefined),
+    Object.entries({ favourite, hidden, name, note, surface }).filter(
+      ([, v]) => v !== undefined,
+    ),
   );
 }
