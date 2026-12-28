@@ -1,7 +1,6 @@
 "use server";
 
 import { createDetailsStore } from "@/details/store";
-import { groupRoutes } from "@/domain/groupRoutes";
 import { changeDetails, readChanges } from "@/domain/routeDetails";
 import type { RouteDetails } from "@/domain/types";
 import { createGarminStore } from "@/garmin/store";
@@ -18,7 +17,7 @@ export async function saveRouteDetails(
   const checked = readChanges(changes);
   if (!checked) return "That could not be saved. Shorten the name or note.";
   try {
-    const routes = groupRoutes((await createGarminStore().readActivities()) ?? []);
+    const routes = (await createGarminStore().readRoutes())?.routes ?? [];
     const route = routes.find(({ id }) => id === routeId);
     if (!route) return "Your routes have changed. Reload the page and try again.";
     await createDetailsStore().update((saved) =>

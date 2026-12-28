@@ -1,4 +1,3 @@
-import { groupRoutes } from "@/domain/groupRoutes";
 import { attachDetails } from "@/domain/routeDetails";
 import type { Activity, Route } from "@/domain/types";
 import { fixtureActivities, fixtureRoutes } from "@/fixtures/routes";
@@ -20,11 +19,11 @@ export interface ExplorerData {
 }
 
 export async function loadExplorerData(
-  store: Pick<GarminStore, "readActivities" | "lastImport"> = createGarminStore(),
+  store: Pick<GarminStore, "readRoutes" | "lastImport"> = createGarminStore(),
   detailsStore: Pick<DetailsStore, "read"> = createDetailsStore(),
 ): Promise<ExplorerData> {
   const [imported, lastImport] = await Promise.all([
-    store.readActivities(),
+    store.readRoutes(),
     store.lastImport(),
   ]);
   const lastSync = lastImport && toLocalMinute(lastImport);
@@ -44,8 +43,8 @@ export async function loadExplorerData(
     return null;
   });
   return {
-    routes: attachDetails(groupRoutes(imported), details ?? []),
-    activities: imported,
+    routes: attachDetails(imported.routes, details ?? []),
+    activities: imported.activities,
     sample: false,
     lastSync,
     canSaveDetails: details !== null,
