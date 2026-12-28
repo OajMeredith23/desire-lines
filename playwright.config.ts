@@ -27,7 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: "app",
-      testMatch: "app.spec.ts",
+      testMatch: ["app.spec.ts", "app.ideas.spec.ts"],
       use: { ...devices["Desktop Chrome"], baseURL: APP },
     },
     {

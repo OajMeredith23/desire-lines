@@ -22,3 +22,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 /** Only differs on narrow screens. */
 export const PanelHidden: Story = { args: { panelOpen: false } };
+/** For a task that needs the whole window. The map stays as it was behind it. */
+export const WithScreen: Story = { args: { screen: <p className="p-4">Screen</p> } };

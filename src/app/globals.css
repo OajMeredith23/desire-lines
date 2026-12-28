@@ -23,6 +23,7 @@
   --color-focus: var(--focus);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-route: var(--route);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
