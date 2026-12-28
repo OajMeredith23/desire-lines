@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { SPORTS, type Route } from "@/domain/types";
+import { SPORTS, type Place, type Route } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/lib/theme";
 import { BASEMAP, BLANK_STYLE, MAP_WORKER_URL } from "../mapConfig";
@@ -14,9 +14,13 @@ import {
   basePaint,
   boundsOf,
   HIT_LAYER,
+  HIT_RADIUS,
   HOVER_LAYER,
   idFilter,
   mainArea,
+  PLACE_ID,
+  placeFeature,
+  placeLayer,
   routeLayers,
   SELECTED_LAYERS,
   SOURCE_ID,
@@ -27,12 +31,23 @@ import {
 // Extra room at the top and right keeps routes clear of the legend and controls.
 const FIT = { padding: { top: 72, right: 72, bottom: 48, left: 48 }, maxZoom: 15 };
 
+/** Zoomed right in, a click still catches rides that GPS drew a little to one side. */
+const MIN_PLACE_RADIUS = 25;
+
+const NONE: readonly string[] = [];
+
 export interface RouteMapProps {
   routes: readonly Route[];
-  selectedId?: string | null;
+  /** The map moves to a single selected route, unless there is also a `place`. */
+  selectedIds?: readonly string[];
+  /** Marks a clicked spot. The map stays where it is. */
+  place?: Place | null;
   hoveredId?: string | null;
-  /** Called with `null` when the user clicks away from every route. */
-  onSelect?: (routeId: string | null) => void;
+  /**
+   * Called with the top route under the pointer and the area clicked, which other
+   * routes may share. The route is `null` when the user clicks away from them all.
+   */
+  onSelect?: (routeId: string | null, place: Place) => void;
   onHover?: (routeId: string | null) => void;
   /** `sport` gives each sport its own colour and pattern, and shows a legend. */
   colorBy?: ColorBy;
@@ -45,7 +60,8 @@ export interface RouteMapProps {
  */
 export function RouteMap({
   routes,
-  selectedId = null,
+  selectedIds = NONE,
+  place = null,
   hoveredId = null,
   onSelect,
   onHover,
@@ -73,12 +89,14 @@ export function RouteMap({
     map.addSource(SOURCE_ID, { type: "geojson", data: toFeatures(routes) });
     for (const layer of routeLayers({
       colorBy,
-      selectedId,
+      selectedIds,
       hoveredId,
       token: readToken,
     })) {
       map.addLayer(layer);
     }
+    map.addSource(PLACE_ID, { type: "geojson", data: placeFeature(place) });
+    map.addLayer(placeLayer(readToken));
     setStyleVersion((version) => version + 1);
   });
 
@@ -87,7 +105,9 @@ export function RouteMap({
     if (bounds) mapRef.current?.fitBounds(bounds, { ...FIT, animate });
   };
   const showMainArea = useEffectEvent(() => show(mainArea(routes), false));
-  const handleSelect = useEffectEvent((id: string | null) => onSelect?.(id));
+  const handleSelect = useEffectEvent((id: string | null, clicked: Place) =>
+    onSelect?.(id, clicked),
+  );
   const handleHover = useEffectEvent((id: string | null) => onHover?.(id));
   const initialStyle = useEffectEvent(() => BASEMAP[theme]);
 
@@ -135,7 +155,13 @@ export function RouteMap({
         current.getCanvas().style.cursor = id ? "pointer" : "";
         handleHover(id);
       };
-      current.on("click", (event) => handleSelect(routeAt(event.point)));
+      current.on("click", ({ point, lngLat }) => {
+        const edge = current.unproject([point.x + HIT_RADIUS, point.y]);
+        handleSelect(routeAt(point), {
+          centre: [lngLat.lng, lngLat.lat],
+          radius: Math.max(MIN_PLACE_RADIUS, lngLat.distanceTo(edge)),
+        });
+      });
       current.on("mousemove", (event) => hover(routeAt(event.point)));
       current.on("mouseout", () => hover(null));
     }
@@ -162,13 +188,19 @@ export function RouteMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!styleVersion || !map?.getLayer(HOVER_LAYER)) return;
-    map.setFilter(HOVER_LAYER, idFilter(hoveredId === selectedId ? null : hoveredId));
-  }, [hoveredId, selectedId, styleVersion]);
+    const shown = hoveredId && !selectedIds.includes(hoveredId) ? [hoveredId] : NONE;
+    map.setFilter(HOVER_LAYER, idFilter(shown));
+  }, [hoveredId, selectedIds, styleVersion]);
+
+  useEffect(() => {
+    if (!styleVersion) return;
+    mapRef.current?.getSource<GeoJSONSource>(PLACE_ID)?.setData(placeFeature(place));
+  }, [place, styleVersion]);
 
   const paintSelection = useEffectEvent((map: MapLibreMap) => {
-    for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedId));
+    for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedIds));
     for (const sport of SPORTS) {
-      const paint = basePaint(sport, colorBy, selectedId !== null, readToken);
+      const paint = basePaint(sport, colorBy, selectedIds.length > 0, readToken);
       map.setPaintProperty(baseLayerId(sport), "line-color", paint["line-color"]);
       map.setPaintProperty(baseLayerId(sport), "line-opacity", paint["line-opacity"]);
     }
@@ -176,15 +208,16 @@ export function RouteMap({
   useEffect(() => {
     const map = mapRef.current;
     if (styleVersion && map?.getLayer(HOVER_LAYER)) paintSelection(map);
-  }, [selectedId, styleVersion]);
+  }, [selectedIds, styleVersion]);
 
+  const onlySelected = !place && selectedIds.length === 1 ? selectedIds[0] : null;
   const showSelected = useEffectEvent(() => {
-    const bounds = boundsOf(routes.filter((route) => route.id === selectedId));
+    const bounds = boundsOf(routes.filter((route) => route.id === onlySelected));
     if (bounds) mapRef.current?.fitBounds(bounds, FIT);
   });
   useEffect(() => {
-    if (selectedId) showSelected();
-  }, [selectedId]);
+    if (onlySelected) showSelected();
+  }, [onlySelected]);
 
   const sports = SPORTS.filter((sport) => routes.some((route) => route.sport === sport));
 

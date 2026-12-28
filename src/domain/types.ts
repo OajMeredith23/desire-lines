@@ -12,6 +12,13 @@ export type Tag = (typeof TAGS)[number];
 
 export type Position = [longitude: number, latitude: number];
 
+/** A circle on the ground. */
+export interface Place {
+  centre: Position;
+  /** Metres. */
+  radius: number;
+}
+
 /** What we show about one recorded outing. Independent of provider. */
 export interface ActivitySummary {
   id: string;

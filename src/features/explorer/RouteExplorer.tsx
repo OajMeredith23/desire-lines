@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
+import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
 import { RoutePanel } from "@/components/domain/RoutePanel";
 import { AppShell } from "@/components/layout/AppShell";
@@ -11,11 +12,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
-import { TAGS, type ActivitySummary, type Route } from "@/domain/types";
+import { matchesThrough } from "@/domain/passesThrough";
+import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
 
 export interface RouteExplorerProps {
   routes: readonly Route[];
-  activities: readonly ActivitySummary[];
+  activities: readonly Activity[];
   /** Says that the routes are invented, and how to see real ones. */
   sample?: boolean;
 }
@@ -23,6 +25,8 @@ export interface RouteExplorerProps {
 export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // A clicked spot that several routes share. `selectedId` is then the one on top.
+  const [place, setPlace] = useState<Place | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -45,8 +49,36 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
   const selected = matches.find((match) => match.route.id === selectedId);
   const activityCount = matches.reduce((sum, match) => sum + match.activities.length, 0);
 
+  const here = useMemo(
+    () => (place ? matchesThrough(place, matches, activities) : []),
+    [place, matches, activities],
+  );
+  const activitiesHere = useMemo(
+    () =>
+      here
+        .flatMap((match) => match.activities)
+        .sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
+    [here],
+  );
+  const selectedRouteId = selected?.route.id;
+  const highlighted = useMemo(() => {
+    if (place) return here.map((match) => match.route.id);
+    return selectedRouteId ? [selectedRouteId] : [];
+  }, [place, here, selectedRouteId]);
+
+  function selectOnMap(id: string | null, clicked: Place) {
+    select(id);
+    if (id && matchesThrough(clicked, matches, activities).length > 1) setPlace(clicked);
+  }
+
+  function goBack() {
+    select(null);
+    setReturnFocusTo(selectedId);
+  }
+
   function select(id: string | null) {
     setSelectedId(id);
+    setPlace(null);
     setHoveredId(null);
     setReturnFocusTo(null);
     if (id) setPanelOpen(true);
@@ -82,14 +114,15 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
               {count(matches.length, "route")},{" "}
               {count(activityCount, "activity", "activities")}
             </p>
-            {selected ? (
-              <RoutePanel
-                match={selected}
-                onBack={() => {
-                  select(null);
-                  setReturnFocusTo(selected.route.id);
-                }}
+            {here.length > 0 ? (
+              <PlacePanel
+                key={place?.centre.join()}
+                activities={activitiesHere}
+                routeCount={here.length}
+                onBack={goBack}
               />
+            ) : selected && !place ? (
+              <RoutePanel match={selected} onBack={goBack} />
             ) : (
               <RouteList
                 matches={matches}
@@ -105,9 +138,10 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
     >
       <RouteMap
         routes={visibleRoutes}
-        selectedId={selected?.route.id ?? null}
+        selectedIds={highlighted}
+        place={here.length > 0 ? place : null}
         hoveredId={hoveredId}
-        onSelect={select}
+        onSelect={selectOnMap}
         onHover={setHoveredId}
         colorBy="sport"
       />

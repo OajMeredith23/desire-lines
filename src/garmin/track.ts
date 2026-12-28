@@ -1,5 +1,6 @@
 import { Decoder, Stream } from "@garmin/fitsdk";
 import type { Position } from "@/domain/types";
+import { distanceToSegment } from "@/lib/distanceToSegment";
 
 // FIT files store angles as fractions of a half turn.
 const DEGREES_PER_SEMICIRCLE = 180 / 2 ** 31;
@@ -33,7 +34,9 @@ export function simplify(track: Position[], tolerance: number): Position[] {
 
   // Flat coordinates in metres are accurate enough at the scale of one activity.
   const eastScale = METRES_PER_DEGREE * Math.cos((track[0][1] * Math.PI) / 180);
-  const points = track.map(([lng, lat]) => [lng * eastScale, lat * METRES_PER_DEGREE]);
+  const points = track.map(
+    ([lng, lat]) => [lng * eastScale, lat * METRES_PER_DEGREE] as const,
+  );
 
   const keep = new Set([0, track.length - 1]);
   const spans = [[0, track.length - 1]];
@@ -51,12 +54,4 @@ export function simplify(track: Position[], tolerance: number): Position[] {
     }
   }
   return track.filter((_, index) => keep.has(index));
-}
-
-function distanceToSegment([x, y]: number[], [ax, ay]: number[], [bx, by]: number[]) {
-  const [dx, dy] = [bx - ax, by - ay];
-  const lengthSquared = dx * dx + dy * dy;
-  const along = lengthSquared ? ((x - ax) * dx + (y - ay) * dy) / lengthSquared : 0;
-  const t = Math.max(0, Math.min(1, along));
-  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 }

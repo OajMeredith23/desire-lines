@@ -1,4 +1,6 @@
 import { expect, type Page } from "@playwright/test";
+import { boundsOf } from "@/components/map/routeLayers";
+import type { Position, Route } from "@/domain/types";
 
 /** Replaces the online basemap with an empty one, so tests need no network. */
 export async function blankBasemap(page: Page) {
@@ -32,4 +34,30 @@ export async function coloursOnMap(page: Page): Promise<number> {
     const { data } = context.getImageData(0, half, image.width, half);
     return new Set(new Uint32Array(data.buffer)).size;
   }, png.toString("base64"));
+}
+
+/** Where a position is on screen while the map still shows all of `routes`. */
+export async function pointOnMap(
+  page: Page,
+  routes: readonly Route[],
+  position: Position,
+) {
+  const box = (await page.locator(".maplibregl-canvas").boundingBox())!;
+  // Matches the padding in RouteMap.
+  const [top, right, bottom, left] = [72, 72, 48, 48];
+  const project = ([lng, lat]: Position) => ({
+    x: (lng * Math.PI) / 180,
+    y: -Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)),
+  });
+  const [southWest, northEast] = boundsOf(routes)!.map(project);
+  const [width, height] = [box.width - left - right, box.height - top - bottom];
+  const scale = Math.min(
+    width / (northEast.x - southWest.x),
+    height / (southWest.y - northEast.y),
+  );
+  const { x, y } = project(position);
+  return {
+    x: box.x + left + width / 2 + (x - (southWest.x + northEast.x) / 2) * scale,
+    y: box.y + top + height / 2 + (y - (southWest.y + northEast.y) / 2) * scale,
+  };
 }

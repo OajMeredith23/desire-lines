@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { blankBasemap, coloursOnMap, mapReady } from "./helpers";
+import { fixtureRoutes } from "@/fixtures/routes";
+import { blankBasemap, coloursOnMap, mapReady, pointOnMap } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await blankBasemap(page);
@@ -52,6 +53,30 @@ test("selecting a route shows its activities with source links", async ({ page }
     "href",
     "https://www.strava.com/activities/pentland-ride-1",
   );
+});
+
+test("clicking where routes meet lists every activity through that spot", async ({
+  page,
+}) => {
+  // The canal commute crosses the Water of Leith run here.
+  const { x, y } = await pointOnMap(page, fixtureRoutes, [-3.25003, 55.92865]);
+  const heading = page.getByRole("heading", { name: "8 activities through here" });
+  await expect(async () => {
+    await page.mouse.click(x, y);
+    await expect(heading).toBeFocused({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+  await expect(page.getByText("On 2 routes")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^View on Strava/ })).toHaveCount(8);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Filters apply to the clicked spot as well.
+  await page.getByRole("button", { name: "Long", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "2 activities through here" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "All routes", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Routes" })).toBeVisible();
 });
 
 test("the same journey works with only the keyboard", async ({ page }) => {

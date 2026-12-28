@@ -1,9 +1,22 @@
-import type { ExpressionSpecification, LineLayerSpecification } from "maplibre-gl";
-import type { FeatureCollection, LineString } from "geojson";
-import { SPORTS, type Position, type Route, type Sport } from "@/domain/types";
+import type {
+  CircleLayerSpecification,
+  ExpressionSpecification,
+  LineLayerSpecification,
+} from "maplibre-gl";
+import type { FeatureCollection, LineString, Point } from "geojson";
+import {
+  SPORTS,
+  type Place,
+  type Position,
+  type Route,
+  type Sport,
+} from "@/domain/types";
 
 export const SOURCE_ID = "routes";
 export const HIT_LAYER = "routes-hit";
+/** How far from a line, in pixels, a click still counts. */
+export const HIT_RADIUS = 9;
+export const PLACE_ID = "place";
 export const HOVER_LAYER = "routes-hover";
 export const SELECTED_LAYERS = ["routes-selected-casing", "routes-selected"];
 
@@ -82,9 +95,9 @@ export function mainArea(routes: readonly Route[]): Route[] {
   return near.length > 0 ? near : [...routes];
 }
 
-/** Matches one route, or nothing when `id` is null. */
-export function idFilter(id: string | null): ExpressionSpecification {
-  return ["==", ["get", "id"], id ?? ""];
+/** Matches the given routes only. */
+export function idFilter(ids: readonly string[]): ExpressionSpecification {
+  return ["in", ["get", "id"], ["literal", [...ids]]];
 }
 
 /** Colour and opacity of ordinary routes. They fade while another is selected. */
@@ -99,16 +112,47 @@ export function basePaint(
   return { "line-color": token(color), "line-opacity": 0.8 };
 }
 
+/** One point at the clicked place, or none. */
+export function placeFeature(place: Place | null): FeatureCollection<Point> {
+  return {
+    type: "FeatureCollection",
+    features: place
+      ? [
+          {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "Point", coordinates: place.centre },
+          },
+        ]
+      : [],
+  };
+}
+
+/** A ring around the clicked place, drawn above the routes. */
+export function placeLayer(token: TokenReader): CircleLayerSpecification {
+  return {
+    id: PLACE_ID,
+    type: "circle",
+    source: PLACE_ID,
+    paint: {
+      "circle-radius": HIT_RADIUS,
+      "circle-color": token("--route-casing"),
+      "circle-stroke-width": 3,
+      "circle-stroke-color": token("--route-selected"),
+    },
+  };
+}
+
 export const baseLayerId = (sport: Sport) => `routes-${sport}`;
 
 /** Every route layer, bottom to top. */
 export function routeLayers(options: {
   colorBy: ColorBy;
-  selectedId: string | null;
+  selectedIds: readonly string[];
   hoveredId: string | null;
   token: TokenReader;
 }): LineLayerSpecification[] {
-  const { colorBy, selectedId, hoveredId, token } = options;
+  const { colorBy, selectedIds, hoveredId, token } = options;
   const line = (
     id: string,
     filter: ExpressionSpecification | undefined,
@@ -127,23 +171,23 @@ export function routeLayers(options: {
       const dashes = colorBy === "sport" ? SPORT_DASHES[sport] : undefined;
       return line(baseLayerId(sport), ["==", ["get", "sport"], sport], {
         "line-width": 3,
-        ...basePaint(sport, colorBy, selectedId !== null, token),
+        ...basePaint(sport, colorBy, selectedIds.length > 0, token),
         ...(dashes && { "line-dasharray": dashes }),
       });
     }),
-    line(HOVER_LAYER, idFilter(hoveredId), {
+    line(HOVER_LAYER, idFilter(hoveredId ? [hoveredId] : []), {
       "line-width": 6,
       "line-color": token("--route-hover"),
     }),
-    line(SELECTED_LAYERS[0], idFilter(selectedId), {
+    line(SELECTED_LAYERS[0], idFilter(selectedIds), {
       "line-width": 9,
       "line-color": token("--route-casing"),
     }),
-    line(SELECTED_LAYERS[1], idFilter(selectedId), {
+    line(SELECTED_LAYERS[1], idFilter(selectedIds), {
       "line-width": 5,
       "line-color": token("--route-selected"),
     }),
     // Invisible and wide, so thin lines are easy to hit.
-    line(HIT_LAYER, undefined, { "line-width": 18, "line-opacity": 0 }),
+    line(HIT_LAYER, undefined, { "line-width": 2 * HIT_RADIUS, "line-opacity": 0 }),
   ];
 }

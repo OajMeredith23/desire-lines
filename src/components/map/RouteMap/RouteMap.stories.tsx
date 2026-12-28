@@ -23,7 +23,15 @@ type Story = StoryObj<typeof meta>;
 
 export const OneColour: Story = {};
 export const BySport: Story = { args: { colorBy: "sport" } };
-export const Selected: Story = { args: { colorBy: "sport", selectedId: "seat-run" } };
+export const Selected: Story = { args: { colorBy: "sport", selectedIds: ["seat-run"] } };
+/** Several routes share the clicked spot, which is marked with a ring. */
+export const Place: Story = {
+  args: {
+    colorBy: "sport",
+    selectedIds: ["canal-commute", "long-run"],
+    place: { centre: [-3.25003, 55.92865], radius: 25 },
+  },
+};
 export const Hovered: Story = { args: { hoveredId: "coast-century" } };
 export const Empty: Story = { args: { routes: [] } };
 /** Click the line to select it, or the background to clear the selection. */
@@ -50,7 +58,11 @@ export const Interactive: Story = {
           Selected: {selectedId ?? "none"}
         </p>
         <div className="min-h-0 grow">
-          <RouteMap {...args} selectedId={selectedId} onSelect={setSelectedId} />
+          <RouteMap
+            {...args}
+            selectedIds={selectedId ? [selectedId] : []}
+            onSelect={setSelectedId}
+          />
         </div>
       </div>
     );

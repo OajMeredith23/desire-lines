@@ -16,6 +16,7 @@ const mockMap = {
   getSource: () => source,
   getCanvas: () => document.createElement("canvas"),
   queryRenderedFeatures: jest.fn(),
+  unproject: jest.fn(),
   setFilter: jest.fn(),
   setPaintProperty: jest.fn(),
   setStyle: jest.fn(),
@@ -41,22 +42,44 @@ async function renderMap(props = {}) {
 test("draws the routes once the style loads, then updates when they change", async () => {
   const { rerender } = await renderMap();
   act(() => handlers["style.load"]());
-  expect(mockMap.addSource).toHaveBeenCalledTimes(1);
+  expect(mockMap.addSource).toHaveBeenCalledWith("routes", expect.anything());
   rerender(<RouteMap routes={fixtureRoutes.slice(0, 1)} />);
   expect(source.setData).toHaveBeenLastCalledWith(
     expect.objectContaining({ features: [expect.anything()] }),
   );
 });
 
-test("clicking reports the route, or null for the background", async () => {
+const click = (metresToEdge: number) => ({
+  point: { x: 1, y: 1 },
+  lngLat: { lng: -3.2, lat: 55.9, distanceTo: () => metresToEdge },
+});
+
+test("clicking reports the route and area, or null for the background", async () => {
   const onSelect = jest.fn();
   await renderMap({ onSelect });
   mockMap.queryRenderedFeatures.mockReturnValueOnce([{ properties: { id: "seat-run" } }]);
-  act(() => handlers.click({ point: { x: 1, y: 1 } }));
-  expect(onSelect).toHaveBeenLastCalledWith("seat-run");
+  act(() => handlers.click(click(80)));
+  expect(onSelect).toHaveBeenLastCalledWith("seat-run", {
+    centre: [-3.2, 55.9],
+    radius: 80,
+  });
   mockMap.queryRenderedFeatures.mockReturnValueOnce([]);
-  act(() => handlers.click({ point: { x: 1, y: 1 } }));
-  expect(onSelect).toHaveBeenLastCalledWith(null);
+  act(() => handlers.click(click(2)));
+  expect(onSelect).toHaveBeenLastCalledWith(null, {
+    centre: [-3.2, 55.9],
+    radius: 25,
+  });
+});
+
+test("moves to a selected route, but stays put for a clicked place", async () => {
+  const { rerender } = await renderMap();
+  mockMap.fitBounds.mockClear();
+  const place = { centre: [-3.2, 55.9] as [number, number], radius: 25 };
+  const selectedIds = ["seat-run"];
+  rerender(<RouteMap routes={fixtureRoutes} selectedIds={selectedIds} place={place} />);
+  expect(mockMap.fitBounds).not.toHaveBeenCalled();
+  rerender(<RouteMap routes={fixtureRoutes} selectedIds={selectedIds} />);
+  expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
 });
 
 test("falls back to a blank background when the basemap fails", async () => {

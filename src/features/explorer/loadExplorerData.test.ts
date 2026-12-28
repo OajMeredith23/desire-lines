@@ -7,7 +7,7 @@ test("shows sample routes until something is imported", async () => {
   expect(data.routes).toBe(fixtureRoutes);
 });
 
-test("groups imported activities and does not send each path twice", async () => {
+test("groups imported activities and keeps the path of each", async () => {
   const [first] = fixtureActivities;
   const again = { ...first, id: "again" };
   const data = await loadExplorerData({ readActivities: async () => [first, again] });
@@ -15,7 +15,7 @@ test("groups imported activities and does not send each path twice", async () =>
   expect(data.routes).toHaveLength(1);
   expect(data.routes[0].geometry).toEqual(first.geometry);
   expect(data.activities.map((a) => a.id)).toEqual([first.id, "again"]);
-  expect(data.activities[0]).not.toHaveProperty("geometry");
+  expect(data.activities[1].geometry).toEqual(again.geometry);
 });
 
 test("an import with nothing outdoors is empty, not sample data", async () => {

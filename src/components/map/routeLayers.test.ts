@@ -32,7 +32,7 @@ test("bounds cover every route, and are null when there are none", () => {
 test("sports differ by pattern as well as colour", () => {
   const layers = routeLayers({
     colorBy: "sport",
-    selectedId: null,
+    selectedIds: [],
     hoveredId: null,
     token,
   });
@@ -45,7 +45,7 @@ test("sports differ by pattern as well as colour", () => {
 test("other routes fade when one is selected", () => {
   const [base] = routeLayers({
     colorBy: "none",
-    selectedId: "a",
+    selectedIds: ["a"],
     hoveredId: null,
     token,
   });
