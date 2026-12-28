@@ -1,5 +1,6 @@
 import { footprintOf, similarity, type Footprint } from "./footprint";
 import { NO_DETAILS } from "./routeDetails";
+import { summariseRoute, type RouteSummary } from "./summariseRoute";
 import type { Activity, Position, Route, Surface } from "./types";
 
 /** What there is room for on a ride. */
@@ -18,16 +19,7 @@ export interface SuggestOptions {
   surface?: Surface | null;
 }
 
-export interface Suggestion {
-  route: Route;
-  /** Medians over every ride on the route, so that one unusual day changes little. */
-  distance: number;
-  /** Moving time, in seconds. */
-  duration: number;
-  elevationGain: number;
-  /** Local wall-clock time, as in `Activity.startedAt`. */
-  lastRidden: string;
-  times: number;
+export interface Suggestion extends RouteSummary {
   /** Set when it misses the goal, and is offered because too few routes match. */
   misses?: "under" | "over";
 }
@@ -69,7 +61,7 @@ export function suggestRoutes(
     // Any of them, as a route may have been ridden in both directions.
     const near =
       !home || ridden.some((ride) => metresBetween(ride.geometry[0], home) <= NEARBY);
-    return near ? [summarise(route, ridden)] : [];
+    return near ? [summariseRoute(route, ridden)] : [];
   });
 
   const size = (idea: Suggestion) =>
@@ -101,17 +93,6 @@ export function suggestRoutes(
     pages.push(page);
   }
   return { pages, matching: matching.length };
-}
-
-function summarise(route: Route, rides: readonly Activity[]): Suggestion {
-  return {
-    route,
-    distance: median(rides.map((ride) => ride.distance)),
-    duration: median(rides.map((ride) => ride.duration)),
-    elevationGain: median(rides.map((ride) => ride.elevationGain)),
-    lastRidden: rides.map((ride) => ride.startedAt).reduce((a, b) => (a > b ? a : b)),
-    times: rides.length,
-  };
 }
 
 const isFavourite = ({ route }: Suggestion) => Boolean(route.details?.favourite);
@@ -193,10 +174,4 @@ function metresBetween([lng1, lat1]: Position, [lng2, lat2]: Position): number {
   const metresPerDegree = 111_320;
   const east = (lng2 - lng1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
   return Math.hypot(east, lat2 - lat1) * metresPerDegree;
-}
-
-function median(values: readonly number[]): number {
-  const sorted = values.toSorted((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }

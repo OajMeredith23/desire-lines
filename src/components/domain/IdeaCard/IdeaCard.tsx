@@ -10,15 +10,15 @@ import { Stat } from "../Stat";
 
 export interface IdeaCardProps {
   idea: Suggestion;
-  /** What was asked for, to say how a route that misses it differs. */
-  goal: RideGoal;
+  /** What was asked for, to say how a route that misses it differs. Leave out if nothing. */
+  goal?: RideGoal;
   onOpen: () => void;
   /** Puts keyboard focus on the card when it appears. */
   autoFocus?: boolean;
   units?: Units;
 }
 
-/** One route to consider riding. Pressing anywhere on it opens the route. */
+/** One route to consider riding, or to review. Pressing anywhere on it opens the route. */
 export function IdeaCard({ idea, goal, onOpen, autoFocus, units }: IdeaCardProps) {
   const { route } = idea;
   return (
@@ -46,7 +46,7 @@ export function IdeaCard({ idea, goal, onOpen, autoFocus, units }: IdeaCardProps
           {route.details?.surface && (
             <Badge>{SURFACE_LABELS[route.details.surface]}</Badge>
           )}
-          {idea.misses && <Badge>{describeMiss(idea, goal, units)}</Badge>}
+          {goal && idea.misses && <Badge>{describeMiss(idea, goal, units)}</Badge>}
         </div>
       </div>
       <dl className="grid grid-cols-3 gap-x-2 gap-y-3 text-sm">

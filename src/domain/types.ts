@@ -52,6 +52,8 @@ export interface RouteDetails {
   hidden: boolean;
   /** Null until the user says. */
   surface: Surface | null;
+  /** Dealt with on the review screen, even if only skipped. */
+  reviewed: boolean;
 }
 
 /** A path on the map, shared by every activity that followed much the same way. */

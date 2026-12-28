@@ -6,6 +6,7 @@ export const NO_DETAILS: RouteDetails = {
   note: "",
   hidden: false,
   surface: null,
+  reviewed: false,
 };
 
 /**
@@ -52,7 +53,8 @@ export function changeDetails(
     !details.name &&
     !details.note &&
     !details.hidden &&
-    !details.surface;
+    !details.surface &&
+    !details.reviewed;
   return isEmpty
     ? others
     : [...others, { rideIds: route.activityIds.toReversed(), ...details }];
@@ -79,6 +81,7 @@ function merge(entries: readonly RouteDetails[]): RouteDetails {
     note: [...new Set(notes)].join("\n"),
     hidden: entries.every(({ hidden }) => hidden),
     surface: entries.find(({ surface }) => surface)?.surface ?? null,
+    reviewed: entries.some(({ reviewed }) => reviewed),
   };
 }
 
@@ -93,19 +96,23 @@ export function isSurface(value: unknown): value is Surface {
 /** Keeps only known fields. Null if any has the wrong type or is too long. */
 export function readChanges(input: unknown): Partial<RouteDetails> | null {
   if (typeof input !== "object" || input === null) return null;
-  const { favourite, hidden, name, note, surface } = input as Record<string, unknown>;
+  const { favourite, hidden, name, note, surface, reviewed } = input as Record<
+    string,
+    unknown
+  >;
   const isFlag = (value: unknown) => value === undefined || typeof value === "boolean";
   const isText = (value: unknown, longest: number) =>
     value === undefined || (typeof value === "string" && value.length <= longest);
   const valid =
     isFlag(favourite) &&
     isFlag(hidden) &&
+    isFlag(reviewed) &&
     isText(name, NAME_LENGTH) &&
     isText(note, NOTE_LENGTH) &&
     (surface === undefined || surface === null || isSurface(surface));
   if (!valid) return null;
   return Object.fromEntries(
-    Object.entries({ favourite, hidden, name, note, surface }).filter(
+    Object.entries({ favourite, hidden, name, note, surface, reviewed }).filter(
       ([, v]) => v !== undefined,
     ),
   );

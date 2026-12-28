@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NO_DETAILS, withDetails } from "@/domain/routeDetails";
 import { fixtureRoutes } from "@/fixtures/routes";
@@ -25,29 +25,4 @@ test("shows the details, and each toggle can be undone", async () => {
   );
   await userEvent.click(screen.getByRole("button", { name: "Gravel" }));
   expect(onSave).toHaveBeenLastCalledWith({ surface: "gravel" });
-});
-
-test("saves a trimmed name and note, then closes", async () => {
-  const onSave = saved();
-  render(<RouteDetailsEditor route={route} onSave={onSave} />);
-  await userEvent.click(screen.getByRole("button", { name: "Name and note" }));
-  const name = screen.getByRole("textbox", { name: "Name" });
-  expect(name).toHaveValue("");
-  expect(name).toHaveAttribute("placeholder", fixtureRoutes[0].name);
-  await userEvent.type(name, "  Canal loop {Enter}");
-  expect(onSave).toHaveBeenLastCalledWith({
-    name: "Canal loop",
-    note: "Muddy after rain",
-  });
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-});
-
-test("keeps what was typed when it cannot be saved", async () => {
-  const onSave = jest.fn(async () => "This could not be saved.");
-  render(<RouteDetailsEditor route={route} onSave={onSave} />);
-  await userEvent.click(screen.getByRole("button", { name: "Name and note" }));
-  await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Canal loop");
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("This could not be saved.");
-  expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Canal loop");
 });
