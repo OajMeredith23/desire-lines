@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Compass, Download, MapPin } from "lucide-react";
+import { Compass, Download, ListChecks, MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
 import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
@@ -15,9 +15,11 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
 import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
+import { ReviewRoutes } from "./ReviewRoutes";
 import { RideIdeas } from "./RideIdeas";
 import { matchesThrough } from "@/domain/passesThrough";
 import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
+import { useReview } from "./useReview";
 import { useRouteDetails, type SaveDetails } from "./useRouteDetails";
 
 export interface RouteExplorerProps {
@@ -33,8 +35,12 @@ export interface RouteExplorerProps {
   onSaveDetails: SaveDetails;
 }
 
-/** Stands for the button that opens the ideas, where a route's id is expected. */
-const IDEAS_BUTTON = "ideas";
+/** Also stands for the button that opens it, where a route's id is expected. */
+type Screen = "ideas" | "review";
+const SCREEN_NAMES: Record<Screen, string> = {
+  ideas: "Ride ideas",
+  review: "Review your routes",
+};
 
 export function RouteExplorer({
   routes: loadedRoutes,
@@ -56,11 +62,16 @@ export function RouteExplorer({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [ideasOpen, setIdeasOpen] = useState(false);
+  // Covers the map. The ideas and the review can each open a route on the map, which
+  // going back returns from.
+  const [screen, setScreen] = useState<Screen | null>(null);
+  const [openedFrom, setOpenedFrom] = useState<{ screen: Screen; id: string } | null>(
+    null,
+  );
   const [choice, setChoice] = useState(DEFAULT_CHOICE);
   const [ideasPage, setIdeasPage] = useState(0);
-  // The route opened from the ideas, which going back returns to.
-  const [idea, setIdea] = useState<string | null>(null);
+  const review = useReview(routes, activities, save);
+  const canReview = canSaveDetails && review.left.length > 0;
 
   const matches = useMemo(
     () => filterRoutes(routes, activities, filters),
@@ -84,7 +95,13 @@ export function RouteExplorer({
   const selected = matches.find((match) => match.route.id === selectedId);
   const hasDetails = routes.some(
     ({ details }) =>
-      details && (details.favourite || details.hidden || details.name || details.note),
+      details &&
+      (details.favourite ||
+        details.hidden ||
+        details.name ||
+        details.note ||
+        details.surface ||
+        details.reviewed),
   );
   const activityCount = matches.reduce((sum, match) => sum + match.activities.length, 0);
 
@@ -130,29 +147,35 @@ export function RouteExplorer({
   function openIdeas() {
     setChoice(readChoice());
     setIdeasPage(0);
-    setIdea(null);
-    setIdeasOpen(true);
+    setOpenedFrom(null);
+    setScreen("ideas");
   }
 
-  function closeIdeas() {
-    setIdeasOpen(false);
-    setIdea(null);
-    setReturnFocusTo(IDEAS_BUTTON);
+  function openReview() {
+    setOpenedFrom(null);
+    setScreen("review");
   }
 
-  function openIdea(id: string) {
-    // The ideas ignore the map's filters, which could hide the route.
+  function closeScreen() {
+    // The button for the review goes once nothing is left.
+    setReturnFocusTo(screen === "review" && !canReview ? "ideas" : screen);
+    setScreen(null);
+    setOpenedFrom(null);
+  }
+
+  function openFromScreen(id: string) {
+    // Screens ignore the map's filters, which could hide the route.
     if (!matches.some((match) => match.route.id === id)) setFilters(NO_FILTERS);
     select(id);
-    setIdea(id);
-    setIdeasOpen(false);
+    if (screen) setOpenedFrom({ screen, id });
+    setScreen(null);
   }
 
   function goBack() {
-    if (idea) {
+    if (openedFrom) {
       select(null);
-      setIdea(idea);
-      setIdeasOpen(true);
+      setOpenedFrom(openedFrom);
+      setScreen(openedFrom.screen);
       return;
     }
     if (openRoute && place) {
@@ -170,7 +193,7 @@ export function RouteExplorer({
     setOpened(null);
     setHoveredId(null);
     setReturnFocusTo(null);
-    setIdea(null);
+    setOpenedFrom(null);
     if (id) setPanelOpen(true);
   }
 
@@ -180,22 +203,31 @@ export function RouteExplorer({
       panelOpen={panelOpen}
       onPanelOpenChange={setPanelOpen}
       screen={
-        ideasOpen && (
-          <RideIdeas
-            routes={routes}
-            activities={activities}
-            choice={choice}
-            onChoiceChange={(next) => {
-              setChoice(next);
-              saveChoice(next);
-              setIdeasPage(0);
-            }}
-            page={ideasPage}
-            onPageChange={setIdeasPage}
-            onOpen={openIdea}
-            onClose={closeIdeas}
-            autoFocusId={idea}
+        screen === "review" ? (
+          <ReviewRoutes
+            review={review}
+            onOpen={openFromScreen}
+            onClose={closeScreen}
+            autoFocusId={openedFrom?.id}
           />
+        ) : (
+          screen === "ideas" && (
+            <RideIdeas
+              routes={routes}
+              activities={activities}
+              choice={choice}
+              onChoiceChange={(next) => {
+                setChoice(next);
+                saveChoice(next);
+                setIdeasPage(0);
+              }}
+              page={ideasPage}
+              onPageChange={setIdeasPage}
+              onOpen={openFromScreen}
+              onClose={closeScreen}
+              autoFocusId={openedFrom?.id}
+            />
+          )
         )
       }
       panel={
@@ -220,16 +252,24 @@ export function RouteExplorer({
                   be shown or changed. The README explains how to restore a backup.
                 </p>
               )}
-              {/* Shown again when the ideas close, so that it can take focus back. */}
-              {!openRoute && here.length === 0 && !ideasOpen && (
-                <Button
-                  variant="primary"
-                  autoFocus={returnFocusTo === IDEAS_BUTTON}
-                  onClick={openIdeas}
-                >
-                  <Compass aria-hidden className="size-4" />
-                  Where shall I ride?
-                </Button>
+              {/* Shown again when a screen closes, so that they can take focus back. */}
+              {!openRoute && here.length === 0 && !screen && (
+                <div className="flex flex-col gap-2">
+                  <Button
+                    variant="primary"
+                    autoFocus={returnFocusTo === "ideas"}
+                    onClick={openIdeas}
+                  >
+                    <Compass aria-hidden className="size-4" />
+                    Where shall I ride?
+                  </Button>
+                  {canReview && (
+                    <Button autoFocus={returnFocusTo === "review"} onClick={openReview}>
+                      <ListChecks aria-hidden className="size-4" />
+                      Review your routes ({review.left.length} left)
+                    </Button>
+                  )}
+                </div>
               )}
               <FilterBar
                 value={filters}
@@ -246,8 +286,8 @@ export function RouteExplorer({
                   match={openRoute}
                   onBack={goBack}
                   backLabel={
-                    idea
-                      ? "Ride ideas"
+                    openedFrom
+                      ? SCREEN_NAMES[openedFrom.screen]
                       : place
                         ? `${count(activitiesHere.length, "activity", "activities")} through here`
                         : undefined
