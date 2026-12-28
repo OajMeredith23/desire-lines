@@ -1,8 +1,8 @@
 import type { DayRange } from "@/lib/day";
 import type { NumberRange } from "@/lib/range";
 
-/** Where an activity came from. Add Komoot and Garmin here when they arrive. */
-export type Source = "strava";
+/** Where an activity came from. */
+export type Source = "garmin" | "strava";
 
 export const SPORTS = ["ride", "run", "walk", "hike", "other"] as const;
 export type Sport = (typeof SPORTS)[number];

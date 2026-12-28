@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Ships only as ES modules, which Jest cannot load unless it is transpiled.
+  transpilePackages: ["@garmin/fitsdk"],
   turbopack: {
     rules: {
       "*.css": {
