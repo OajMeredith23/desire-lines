@@ -37,7 +37,8 @@ State also changes line width or opacity, so it never depends on colour alone.
 
 <Swatches
   tokens={[
-    ["route", "Default"],
+    ["route", "One ride"],
+    ["route-often", "Where many rides overlap"],
     ["route-hover", "Hovered, drawn wider"],
     ["route-selected", "Selected, widest, with an outline"],
     ["route-dimmed", "Others while one is selected"],
@@ -47,19 +48,5 @@ State also changes line width or opacity, so it never depends on colour alone.
 ### Building up
 
 The map draws every activity as a see-through line of the same width. Where many overlap,
-the sport's colour turns into its brighter `-often` colour, so the roads you use most stand
+`route` turns into the brighter `route-often`, so the roads you use most stand
 out. One activity is faint; the brightest is reached at about sixty.
-
-## Sports
-
-Each sport also has its own icon and dash pattern.
-
-<Swatches
-  tokens={[
-    ["sport-ride", "Ride, solid"],
-    ["sport-run", "Run, long dashes"],
-    ["sport-walk", "Walk, short dashes"],
-    ["sport-hike", "Hike, dash and dot"],
-    ["sport-other", "Everything else, longest dashes"],
-  ]}
-/>

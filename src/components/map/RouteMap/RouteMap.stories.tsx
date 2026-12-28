@@ -33,13 +33,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const OneColour: Story = {};
-export const BySport: Story = { args: { colorBy: "sport" } };
-export const Selected: Story = { args: { colorBy: "sport", selectedIds: ["seat-loop"] } };
+export const Default: Story = {};
+export const Selected: Story = { args: { selectedIds: ["seat-loop"] } };
 /** Several routes share the clicked spot, which is marked with a ring. */
 export const Place: Story = {
   args: {
-    colorBy: "sport",
     selectedIds: ["canal-commute", "water-of-leith"],
     place: { centre: [-3.25003, 55.92865], radius: 25 },
   },
@@ -52,11 +50,9 @@ export const PlaceHovered: Story = {
 /** The same road travelled 1, 3, 10, 30 and 60 times, from top to bottom. */
 export const Repeated: Story = {
   args: {
-    colorBy: "sport",
     routes: REPEATS.map((times, row) => ({
       id: `row-${row}`,
       name: `${times} times`,
-      sport: "ride",
       geometry: rowPath(row),
       activityIds: Array.from({ length: times }, (_, i) => `row-${row}-${i}`),
     })),
@@ -77,7 +73,6 @@ export const Interactive: Story = {
       {
         id: "straight",
         name: "Straight line",
-        sport: "ride",
         activityIds: ["straight-1"],
         geometry: [
           [-3.3, 55.9],

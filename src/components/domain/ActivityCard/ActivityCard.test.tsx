@@ -7,7 +7,6 @@ const activity: Activity = {
   source: "strava",
   sourceUrl: "https://www.strava.com/activities/7",
   name: "Morning commute",
-  sport: "ride",
   startedAt: "2026-06-08T23:30:00",
   distance: 8200,
   duration: 1500,

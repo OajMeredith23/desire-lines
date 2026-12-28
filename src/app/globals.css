@@ -23,11 +23,6 @@
   --color-focus: var(--focus);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --color-sport-ride: var(--sport-ride);
-  --color-sport-run: var(--sport-run);
-  --color-sport-walk: var(--sport-walk);
-  --color-sport-hike: var(--sport-hike);
-  --color-sport-other: var(--sport-other);
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 

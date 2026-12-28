@@ -146,7 +146,11 @@ test("leaves out other sports saved by earlier imports, but keeps their files", 
   );
   await importActivities(client, store);
   const [ride] = (await store.readActivities())!;
-  await store.writeActivities([ride, { ...ride, id: "garmin-2", sport: "run" }]);
+  const saved = [
+    { ...ride, sport: "ride" },
+    { ...ride, id: "garmin-2", sport: "run" },
+  ];
+  await store.writeActivities(saved);
   await store.writeFit(2, line);
 
   expect((await store.readActivities())?.map(({ id }) => id)).toEqual(["garmin-1"]);

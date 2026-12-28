@@ -1,4 +1,4 @@
-import { SPORTS, type Activity, type Route } from "@/domain/types";
+import type { Activity, Route } from "@/domain/types";
 import {
   boundsOf,
   LINE_WIDTH,
@@ -12,7 +12,6 @@ import {
 const route: Route = {
   id: "a",
   name: "A",
-  sport: "run",
   activityIds: [],
   geometry: [
     [-3.2, 55.9],
@@ -21,9 +20,9 @@ const route: Route = {
 };
 const token = (name: string) => name;
 
-test("features carry the id and sport that the layers filter on", () => {
+test("features carry the id that the layers filter on", () => {
   expect(toFeatures([route]).features[0]).toMatchObject({
-    properties: { id: "a", sport: "run" },
+    properties: { id: "a" },
     geometry: { type: "LineString", coordinates: route.geometry },
   });
 });
@@ -37,22 +36,8 @@ test("bounds cover every route, and are null when there are none", () => {
   expect(boundsOf([])).toBeNull();
 });
 
-test("sports differ by pattern as well as colour", () => {
-  const layers = routeLayers({
-    colorBy: "sport",
-    selectedIds: [],
-    hoveredId: null,
-    token,
-  });
-  const base = layers.filter((_, i) => i % STRANDS.length === 0).slice(0, SPORTS.length);
-  expect(new Set(base.map((l) => l.paint?.["line-color"])).size).toBe(SPORTS.length);
-  const patterns = base.map((l) => JSON.stringify(l.paint?.["line-dasharray"] ?? null));
-  expect(new Set(patterns).size).toBe(SPORTS.length);
-});
-
 test("other routes fade when one is selected", () => {
   const [base, often] = routeLayers({
-    colorBy: "none",
     selectedIds: ["a"],
     hoveredId: null,
     token,
@@ -90,7 +75,6 @@ test("draws the path of every activity, under the id of its route", () => {
     source: "garmin",
     sourceUrl: "",
     name: id,
-    sport: "run",
     startedAt: "2026-06-01T08:00:00",
     distance: 1,
     duration: 1,
@@ -114,7 +98,6 @@ test("draws the path of every activity, under the id of its route", () => {
 
 test("colour builds up without the lines getting wider", () => {
   const layers = routeLayers({
-    colorBy: "sport",
     selectedIds: [],
     hoveredId: null,
     token,

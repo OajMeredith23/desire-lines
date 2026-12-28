@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { SPORTS, type Activity, type Place, type Route } from "@/domain/types";
+import type { Activity, Place, Route } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/lib/theme";
 import { BASEMAP, BLANK_STYLE, MAP_WORKER_URL } from "../mapConfig";
@@ -24,11 +24,9 @@ import {
   SELECTED_LAYERS,
   SOURCE_ID,
   STRANDS,
-  strandLayerId,
   strandPaint,
   toFeatures,
   toStrands,
-  type ColorBy,
 } from "../routeLayers";
 
 // Extra room at the top and right keeps routes clear of the legend and controls.
@@ -54,8 +52,6 @@ export interface RouteMapProps {
    */
   onSelect?: (routeId: string | null, place: Place) => void;
   onHover?: (routeId: string | null) => void;
-  /** `sport` gives each sport its own colour and pattern, and shows a legend. */
-  colorBy?: ColorBy;
   className?: string;
 }
 
@@ -71,7 +67,6 @@ export function RouteMap({
   hoveredId = null,
   onSelect,
   onHover,
-  colorBy = "none",
   className,
 }: RouteMapProps) {
   const theme = useTheme();
@@ -98,7 +93,6 @@ export function RouteMap({
       data: toStrands(routes, activities),
     });
     for (const layer of routeLayers({
-      colorBy,
       selectedIds,
       hoveredId,
       token: readToken,
@@ -214,13 +208,10 @@ export function RouteMap({
   const paintSelection = useEffectEvent((map: MapLibreMap) => {
     for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedIds));
     const fade = selectedIds.length > 0;
-    for (const sport of SPORTS) {
-      for (const strand of STRANDS) {
-        const layer = strandLayerId(sport, strand);
-        const paint = strandPaint(strand, sport, colorBy, fade, readToken);
-        map.setPaintProperty(layer, "line-color", paint["line-color"]);
-        map.setPaintProperty(layer, "line-opacity", paint["line-opacity"]);
-      }
+    for (const strand of STRANDS) {
+      const paint = strandPaint(strand, fade, readToken);
+      map.setPaintProperty(strand.layer, "line-color", paint["line-color"]);
+      map.setPaintProperty(strand.layer, "line-opacity", paint["line-opacity"]);
     }
   });
   useEffect(() => {
@@ -235,8 +226,6 @@ export function RouteMap({
   useEffect(() => {
     if (onlySelected) showSelected();
   }, [onlySelected]);
-
-  const sports = SPORTS.filter((sport) => routes.some((route) => route.sport === sport));
 
   return (
     <section
@@ -257,7 +246,7 @@ export function RouteMap({
         />
       </div>
       <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-2">
-        {colorBy === "sport" && sports.length > 0 && <MapLegend sports={sports} />}
+        {routes.length > 0 && <MapLegend />}
         {basemapFailed && (
           <p
             role="status"

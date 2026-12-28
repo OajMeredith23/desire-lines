@@ -14,7 +14,7 @@ const keyStories = [
   "domain-activitycard--tagged",
   "domain-filterbar--active",
   "domain-routepanel--many-activities",
-  "map-maplegend--all-sports",
+  "map-maplegend--default",
   "map-routemap--selected",
 ];
 

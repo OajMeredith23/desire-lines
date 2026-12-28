@@ -167,7 +167,6 @@ export function RouteExplorer({
         hoveredId={hoveredId}
         onSelect={selectOnMap}
         onHover={setHoveredId}
-        colorBy="sport"
       />
     </AppShell>
   );

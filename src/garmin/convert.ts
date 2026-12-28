@@ -33,7 +33,6 @@ export function toActivity(
     source: "garmin",
     sourceUrl: `https://connect.garmin.com/app/activity/${garmin.activityId}`,
     name: garmin.activityName || "Ride",
-    sport: "ride",
     startedAt: garmin.startTimeLocal.replace(" ", "T"),
     distance: garmin.distance ?? 0,
     duration: garmin.movingDuration ?? garmin.duration ?? 0,

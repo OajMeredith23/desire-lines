@@ -4,14 +4,7 @@ import type {
   LineLayerSpecification,
 } from "maplibre-gl";
 import type { FeatureCollection, LineString, Point } from "geojson";
-import {
-  SPORTS,
-  type Activity,
-  type Place,
-  type Position,
-  type Route,
-  type Sport,
-} from "@/domain/types";
+import type { Activity, Place, Position, Route } from "@/domain/types";
 
 /** One line for each route, to mark the hovered and selected ones. */
 export const SOURCE_ID = "routes";
@@ -27,24 +20,14 @@ export const SELECTED_LAYERS = ["routes-selected-casing", "routes-selected"];
 /** Width of an ordinary line, in pixels. */
 export const LINE_WIDTH = 2;
 
-/** Dash lengths, in multiples of line width. MapLegend draws the same patterns. */
-export const SPORT_DASHES: Record<Sport, number[] | undefined> = {
-  ride: undefined,
-  run: [3, 1],
-  walk: [1, 1],
-  hike: [4, 1, 1, 1],
-  other: [6, 2],
-};
-
-export type ColorBy = "none" | "sport";
 export type TokenReader = (name: string) => string;
 
 export function toFeatures(routes: readonly Route[]): FeatureCollection<LineString> {
   return {
     type: "FeatureCollection",
-    features: routes.map(({ id, sport, geometry }) => ({
+    features: routes.map(({ id, geometry }) => ({
       type: "Feature",
-      properties: { id, sport },
+      properties: { id },
       geometry: { type: "LineString", coordinates: geometry },
     })),
   };
@@ -60,12 +43,12 @@ export function toStrands(
   );
   return {
     type: "FeatureCollection",
-    features: activities.flatMap(({ id, sport, geometry }) => {
+    features: activities.flatMap(({ id, geometry }) => {
       const route = routeOf.get(id);
       if (!route) return [];
       return {
         type: "Feature" as const,
-        properties: { id: route, sport },
+        properties: { id: route },
         geometry: { type: "LineString" as const, coordinates: geometry },
       };
     }),
@@ -136,28 +119,16 @@ export function idFilter(ids: readonly string[]): ExpressionSpecification {
  * its brighter colour goes on building up to about sixty.
  */
 export const STRANDS = [
-  { suffix: "", tokenSuffix: "", opacity: 0.3 },
-  { suffix: "-often", tokenSuffix: "-often", opacity: 0.06 },
+  { layer: "activities", color: "--route", opacity: 0.3, fadedOpacity: 0.15 },
+  { layer: "activities-often", color: "--route-often", opacity: 0.06, fadedOpacity: 0 },
 ] as const;
 export type Strand = (typeof STRANDS)[number];
 
 /** Colour and opacity of one activity. All fade while a route is selected. */
-export function strandPaint(
-  strand: Strand,
-  sport: Sport,
-  colorBy: ColorBy,
-  hasSelection: boolean,
-  token: TokenReader,
-) {
-  if (hasSelection) {
-    const opacity = strand.suffix ? 0 : 0.15;
-    return { "line-color": token("--route-dimmed"), "line-opacity": opacity };
-  }
-  const color = colorBy === "sport" ? `--sport-${sport}` : "--route";
-  return {
-    "line-color": token(`${color}${strand.tokenSuffix}`),
-    "line-opacity": strand.opacity,
-  };
+export function strandPaint(strand: Strand, hasSelection: boolean, token: TokenReader) {
+  return hasSelection
+    ? { "line-color": token("--route-dimmed"), "line-opacity": strand.fadedOpacity }
+    : { "line-color": token(strand.color), "line-opacity": strand.opacity };
 }
 
 /** One point at the clicked place, or none. */
@@ -191,17 +162,13 @@ export function placeLayer(token: TokenReader): CircleLayerSpecification {
   };
 }
 
-export const strandLayerId = (sport: Sport, strand: Strand) =>
-  `activities-${sport}${strand.suffix}`;
-
 /** Every route layer, bottom to top. */
 export function routeLayers(options: {
-  colorBy: ColorBy;
   selectedIds: readonly string[];
   hoveredId: string | null;
   token: TokenReader;
 }): LineLayerSpecification[] {
-  const { colorBy, selectedIds, hoveredId, token } = options;
+  const { selectedIds, hoveredId, token } = options;
   const line = (
     id: string,
     filter: ExpressionSpecification | undefined,
@@ -217,21 +184,17 @@ export function routeLayers(options: {
   });
 
   return [
-    ...SPORTS.flatMap((sport) => {
-      const dashes = colorBy === "sport" ? SPORT_DASHES[sport] : undefined;
-      return STRANDS.map((strand) =>
-        line(
-          strandLayerId(sport, strand),
-          ["==", ["get", "sport"], sport],
-          {
-            "line-width": LINE_WIDTH,
-            ...strandPaint(strand, sport, colorBy, selectedIds.length > 0, token),
-            ...(dashes && { "line-dasharray": dashes }),
-          },
-          ACTIVITIES_ID,
-        ),
-      );
-    }),
+    ...STRANDS.map((strand) =>
+      line(
+        strand.layer,
+        undefined,
+        {
+          "line-width": LINE_WIDTH,
+          ...strandPaint(strand, selectedIds.length > 0, token),
+        },
+        ACTIVITIES_ID,
+      ),
+    ),
     line(SELECTED_LAYERS[0], idFilter(selectedIds), {
       "line-width": 7,
       "line-color": token("--route-casing"),

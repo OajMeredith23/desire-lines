@@ -21,7 +21,6 @@ test("converts a Garmin activity, keeping its local start time", () => {
     source: "garmin",
     sourceUrl: "https://connect.garmin.com/app/activity/123",
     name: "Lunch ride",
-    sport: "ride",
     startedAt: "2026-05-02T23:30:00",
     distance: 30_123.4,
     duration: 3800.6,

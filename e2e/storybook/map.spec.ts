@@ -17,6 +17,7 @@ test("clicking a line selects it, and clicking the background clears it", async 
     await expect(status).toHaveText("Selected: straight", { timeout: 500 });
   }).toPass({ timeout: 10_000 });
 
-  await page.mouse.click(box.x + 20, box.y + 20);
+  // Halfway down the left edge, clear of the line and the legend.
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
   await expect(status).toHaveText("Selected: none");
 });

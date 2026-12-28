@@ -1,4 +1,4 @@
-import type { Activity, Position, Route, Sport, Tag } from "@/domain/types";
+import type { Activity, Position, Route, Tag } from "@/domain/types";
 
 /*
  * Invented data for Storybook, tests and the demo page. The paths are drawn by
@@ -48,7 +48,6 @@ interface Outing {
 interface Sketch {
   id: string;
   name: string;
-  sport: Sport;
   metresPerSecond: number;
   climbing: number;
   points: Position[];
@@ -59,7 +58,6 @@ const sketches: Sketch[] = [
   {
     id: "canal-commute",
     name: "Canal to work",
-    sport: "ride",
     metresPerSecond: 5.6,
     climbing: 38,
     points: [
@@ -82,7 +80,6 @@ const sketches: Sketch[] = [
   {
     id: "coast-century",
     name: "East Lothian coast",
-    sport: "ride",
     metresPerSecond: 7.4,
     climbing: 640,
     points: [
@@ -115,7 +112,6 @@ const sketches: Sketch[] = [
   {
     id: "pentland-ride",
     name: "Pentlands loop",
-    sport: "ride",
     metresPerSecond: 6.5,
     climbing: 520,
     points: [
@@ -138,7 +134,6 @@ const sketches: Sketch[] = [
   {
     id: "seat-loop",
     name: "Arthur's Seat circuit",
-    sport: "ride",
     metresPerSecond: 6.1,
     climbing: 112,
     points: [
@@ -160,7 +155,6 @@ const sketches: Sketch[] = [
   {
     id: "waterfront",
     name: "Waterfront loop",
-    sport: "ride",
     metresPerSecond: 6.9,
     climbing: 24,
     points: [
@@ -182,7 +176,6 @@ const sketches: Sketch[] = [
   {
     id: "water-of-leith",
     name: "Water of Leith",
-    sport: "ride",
     metresPerSecond: 5.2,
     climbing: 165,
     points: [
@@ -203,7 +196,6 @@ const sketches: Sketch[] = [
   {
     id: "hermitage",
     name: "Hermitage and Blackford Hill",
-    sport: "ride",
     metresPerSecond: 4.2,
     climbing: 96,
     points: [
@@ -222,7 +214,6 @@ const sketches: Sketch[] = [
   {
     id: "ridge",
     name: "Pentland ridge",
-    sport: "ride",
     metresPerSecond: 3.6,
     climbing: 780,
     points: [
@@ -248,7 +239,6 @@ const sketches: Sketch[] = [
   {
     id: "cramond",
     name: "Cramond spin",
-    sport: "ride",
     metresPerSecond: 5.4,
     climbing: 0,
     points: [
@@ -276,7 +266,6 @@ export const fixtureRoutes: Route[] = sketches.map((sketch) => {
       source: "strava",
       sourceUrl: `https://www.strava.com/activities/${sketch.id}-${index + 1}`,
       name: outing.name ?? sketch.name,
-      sport: sketch.sport,
       startedAt: outing.startedAt,
       distance,
       duration: Math.round(distance / (sketch.metresPerSecond * (1 - index * 0.015))),
@@ -290,7 +279,6 @@ export const fixtureRoutes: Route[] = sketches.map((sketch) => {
   return {
     id: sketch.id,
     name: sketch.name,
-    sport: sketch.sport,
     geometry,
     activityIds,
   };

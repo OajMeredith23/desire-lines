@@ -39,9 +39,11 @@ export function createGarminStore(folder = garminFolder()): GarminStore {
     async readActivities() {
       const content = await readIfPresent(activitiesFile);
       if (!content) return null;
-      const activities: Activity[] = JSON.parse(content.toString("utf8"));
-      // Earlier versions also saved other sports.
-      return activities.filter(({ sport }) => sport === "ride");
+      const activities: (Activity & { sport?: string })[] = JSON.parse(
+        content.toString("utf8"),
+      );
+      // Earlier versions also saved other sports, and named the sport of each.
+      return activities.filter(({ sport }) => !sport || sport === "ride");
     },
     writeActivities: (activities) => write(activitiesFile, JSON.stringify(activities)),
     lastImport: () => ifPresent(async () => (await stat(activitiesFile)).mtime),
