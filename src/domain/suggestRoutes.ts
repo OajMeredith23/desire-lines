@@ -1,5 +1,6 @@
 import { footprintOf, similarity, type Footprint } from "./footprint";
-import type { Activity, Position, Route } from "./types";
+import { NO_DETAILS } from "./routeDetails";
+import type { Activity, Position, Route, Surface } from "./types";
 
 /** What there is room for on a ride. */
 export interface RideGoal {
@@ -8,6 +9,16 @@ export interface RideGoal {
   amount: number;
   /** Any ride at least this big will do. */
   orMore: boolean;
+}
+
+export interface SuggestOptions {
+  /** Includes routes that start far from the usual place. */
+  furtherAway?: boolean;
+  /**
+   * Leaves out the other surface, even to fill a gap. Null means any. Unmarked routes
+   * count as road.
+   */
+  surface?: Surface | null;
 }
 
 export interface Suggestion {
@@ -49,13 +60,15 @@ export function suggestRoutes(
   routes: readonly Route[],
   activities: readonly Activity[],
   goal: RideGoal,
-  furtherAway = false,
+  { furtherAway = false, surface = null }: SuggestOptions = {},
 ): RideIdeas {
   const rides = new Map(activities.map((activity) => [activity.id, activity]));
   const home = furtherAway ? undefined : usualStart(activities);
   const candidates = routes.flatMap((route) => {
     const ridden = route.activityIds.flatMap((id) => rides.get(id) ?? []);
-    if (route.details?.hidden || ridden.length === 0) return [];
+    const details = route.details ?? NO_DETAILS;
+    if (details.hidden || ridden.length === 0) return [];
+    if (surface && (details.surface ?? "road") !== surface) return [];
     // Any of them, as a route may have been ridden in both directions.
     const near =
       !home || ridden.some((ride) => metresBetween(ride.geometry[0], home) <= NEARBY);

@@ -1,5 +1,10 @@
 import { NO_DETAILS } from "./routeDetails";
-import { suggestRoutes, usualStart, type RideGoal } from "./suggestRoutes";
+import {
+  suggestRoutes,
+  usualStart,
+  type RideGoal,
+  type SuggestOptions,
+} from "./suggestRoutes";
 import type { Activity, Position, Route, RouteDetails } from "./types";
 
 const HOUR = 3600;
@@ -52,14 +57,14 @@ function build(sketches: Sketch[]): [Route[], Activity[]] {
 }
 
 /** The ids on each page. */
-function pages(sketches: Sketch[], goal = twoHours, furtherAway = false) {
-  const ideas = suggestRoutes(...build(sketches), goal, furtherAway);
+function pages(sketches: Sketch[], goal = twoHours, options?: SuggestOptions) {
+  const ideas = suggestRoutes(...build(sketches), goal, options);
   return ideas.pages.map((page) => page.map(({ route }) => route.id));
 }
 
 /** The ids of those that match, in order, without the ones that fill gaps. */
-function matching(sketches: Sketch[], goal = twoHours, furtherAway = false) {
-  const ideas = suggestRoutes(...build(sketches), goal, furtherAway);
+function matching(sketches: Sketch[], goal = twoHours, options?: SuggestOptions) {
+  const ideas = suggestRoutes(...build(sketches), goal, options);
   const ids = ideas.pages
     .flat()
     .filter(({ misses }) => !misses)
@@ -127,6 +132,21 @@ test("hidden routes are never suggested, even to fill a gap", () => {
   ).toEqual([["shown"]]);
 });
 
+test("can offer only one surface, even to fill a gap, and unmarked routes count as road", () => {
+  const gravel = { surface: "gravel" } as const;
+  const sketches = [
+    { id: "unmarked" },
+    { id: "road", minutes: [60], details: { surface: "road" } as const },
+    { id: "gravel", details: gravel },
+    { id: "short gravel", minutes: [60], details: gravel },
+  ];
+  expect(pages(sketches, twoHours, { surface: "gravel" })).toEqual([
+    ["gravel", "short gravel"],
+  ]);
+  expect(pages(sketches, twoHours, { surface: "road" })).toEqual([["unmarked", "road"]]);
+  expect(matching(sketches)).toEqual(["unmarked", "gravel"]);
+});
+
 describe("distance from the usual start", () => {
   const sketches: Sketch[] = [
     { id: "home", minutes: [120, 120, 120] },
@@ -140,7 +160,7 @@ describe("distance from the usual start", () => {
   });
 
   test("can include them", () => {
-    expect(pages(sketches, twoHours, true).flat()).toHaveLength(4);
+    expect(pages(sketches, twoHours, { furtherAway: true }).flat()).toHaveLength(4);
   });
 
   test("the usual start is where most rides begin, not their average", () => {

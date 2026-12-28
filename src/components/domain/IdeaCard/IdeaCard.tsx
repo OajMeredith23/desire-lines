@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatDistance, formatDuration, formatElevation } from "@/domain/format";
+import { SURFACE_LABELS } from "@/domain/labels";
 import type { RideGoal, Suggestion } from "@/domain/suggestRoutes";
 import type { Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
@@ -41,6 +42,9 @@ export function IdeaCard({ idea, goal, onOpen, autoFocus, units }: IdeaCardProps
               <Star aria-hidden className="size-4 fill-current" />
               Favourite
             </p>
+          )}
+          {route.details?.surface && (
+            <Badge>{SURFACE_LABELS[route.details.surface]}</Badge>
           )}
           {idea.misses && <Badge>{describeMiss(idea, goal, units)}</Badge>}
         </div>

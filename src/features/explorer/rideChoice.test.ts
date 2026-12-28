@@ -1,11 +1,15 @@
 import { goalOf } from "@/domain/rideGoal";
-import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
+import { DEFAULT_CHOICE, readChoice, saveChoice, type RideChoice } from "./rideChoice";
 
 beforeEach(() => localStorage.clear());
 
 test("remembers the last choice", () => {
   expect(readChoice()).toEqual(DEFAULT_CHOICE);
-  const choice = { goal: goalOf("distance", 75_000), furtherAway: true };
+  const choice: RideChoice = {
+    goal: goalOf("distance", 75_000),
+    furtherAway: true,
+    surface: "gravel",
+  };
   saveChoice(choice);
   expect(readChoice()).toEqual(choice);
 });
