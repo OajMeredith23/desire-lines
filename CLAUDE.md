@@ -16,3 +16,5 @@ Commands and folder layout are in README.md. Component rules are in
   not pass it through `Date`.
 - Fixtures are invented. Never commit real GPS traces, tokens or Strava responses.
 - Links to Strava must read "View on Strava".
+- `.data/` holds real recordings of where the user goes. Do not read, print or commit it.
+  Use `src/garmin/testFiles.ts` to make invented files instead.

@@ -1,0 +1,46 @@
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { Activity } from "@/domain/types";
+
+/** Where imported activities live. Ignored by Git: it shows where someone lives. */
+export const GARMIN_FOLDER = ".data/garmin";
+
+export interface GarminStore {
+  readFit(activityId: number): Promise<Buffer | null>;
+  writeFit(activityId: number, file: Buffer): Promise<void>;
+  readActivities(): Promise<Activity[]>;
+  writeActivities(activities: Activity[]): Promise<void>;
+}
+
+/** Keeps the original recordings, and the activities made from them, in a folder. */
+export function createGarminStore(folder = GARMIN_FOLDER): GarminStore {
+  const files = join(folder, "files");
+  const activitiesFile = join(folder, "activities.json");
+  const fitFile = (activityId: number) => join(files, `${activityId}.fit`);
+
+  /** Writes beside the target, then renames, so a crash never leaves half a file. */
+  async function write(path: string, content: Buffer | string) {
+    await mkdir(files, { recursive: true, mode: 0o700 });
+    await writeFile(`${path}.partial`, content, { mode: 0o600 });
+    await rename(`${path}.partial`, path);
+  }
+
+  return {
+    readFit: (activityId) => readIfPresent(fitFile(activityId)),
+    writeFit: (activityId, file) => write(fitFile(activityId), file),
+    async readActivities() {
+      const content = await readIfPresent(activitiesFile);
+      return content ? JSON.parse(content.toString("utf8")) : [];
+    },
+    writeActivities: (activities) => write(activitiesFile, JSON.stringify(activities)),
+  };
+}
+
+async function readIfPresent(path: string): Promise<Buffer | null> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}

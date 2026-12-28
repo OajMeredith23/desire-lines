@@ -1,0 +1,39 @@
+// Imports outdoor activities from Garmin into .data/garmin. Run: npm run import:garmin
+import { createGarminClient } from "@/garmin/client";
+import { importActivities } from "@/garmin/importActivities";
+import { createGarminStore, GARMIN_FOLDER } from "@/garmin/store";
+
+async function main() {
+  const apiKey = process.env.GARMIN_API_KEY;
+  if (!apiKey) throw new Error("GARMIN_API_KEY is not set in .env.local.");
+
+  const client = createGarminClient({
+    apiKey,
+    baseUrl: process.env.GARMIN_API_URL,
+    onWait: (seconds) => console.log(`Waiting ${seconds} seconds before trying again.`),
+  });
+  console.log("Asking Garmin for your activities.");
+  const result = await importActivities(client, createGarminStore(), (done, total) => {
+    if (done % 25 === 0 || done === total) console.log(`  ${done} of ${total}`);
+  });
+
+  console.log(
+    `\nReady for the map: ${result.imported} (${result.downloaded} new downloads)`,
+  );
+  console.log(
+    `Left out: ${result.notOutdoors} virtual or indoor, ${result.withoutGps} without GPS`,
+  );
+  if (result.failed) console.log(`Could not be read: ${result.failed}`);
+  console.log(`Saved in ${GARMIN_FOLDER}`);
+  if (result.stoppedBecause) {
+    console.error(
+      `\nStopped early. ${result.stoppedBecause} Run this again to continue.`,
+    );
+    process.exitCode = 1;
+  }
+}
+
+main().catch((error: Error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

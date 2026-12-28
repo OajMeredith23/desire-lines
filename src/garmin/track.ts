@@ -9,7 +9,9 @@ const METRES_PER_DEGREE = 111_320;
 export function readTrack(file: Uint8Array): Position[] {
   const decoder = new Decoder(Stream.fromByteArray(file));
   if (!decoder.isFIT()) throw new Error("Not a FIT file");
-  const { messages } = decoder.read();
+  // The decoder reports damage here rather than throwing.
+  const { messages, errors } = decoder.read();
+  if (errors.length > 0) throw new Error("The FIT file is damaged");
   return (messages.recordMesgs ?? []).flatMap(
     ({ positionLong, positionLat }): Position[] => {
       if (positionLong == null || positionLat == null) return [];

@@ -1,31 +1,6 @@
 /** @jest-environment node */
-import { Encoder, Profile, type FileIdMesg, type RecordMesg } from "@garmin/fitsdk";
+import { fitFile } from "./testFiles";
 import { readTrack, simplify } from "./track";
-
-const SEMICIRCLES_PER_DEGREE = 2 ** 31 / 180;
-
-/** Builds a FIT file from invented points. `null` is a moment without GPS. */
-function fitFile(points: ([number, number] | null)[]): Uint8Array {
-  const encoder = new Encoder();
-  const start = Date.parse("2026-05-02T08:00:00Z");
-  encoder.onMesg(Profile.MesgNum.FILE_ID, {
-    type: "activity",
-    manufacturer: "development",
-    product: 1,
-    serialNumber: 1,
-    timeCreated: new Date(start),
-  } as FileIdMesg);
-  points.forEach((point, index) => {
-    encoder.onMesg(Profile.MesgNum.RECORD, {
-      timestamp: new Date(start + index * 1000),
-      ...(point && {
-        positionLong: Math.round(point[0] * SEMICIRCLES_PER_DEGREE),
-        positionLat: Math.round(point[1] * SEMICIRCLES_PER_DEGREE),
-      }),
-    } as RecordMesg);
-  });
-  return encoder.close();
-}
 
 test("reads positions in degrees and skips moments without GPS", () => {
   const track = readTrack(fitFile([null, [-3.2, 55.9], [0, 0], null, [-3.1, 55.95]]));
@@ -41,6 +16,14 @@ test("an activity without GPS has an empty track", () => {
 
 test("rejects a file that is not FIT", () => {
   expect(() => readTrack(new Uint8Array([1, 2, 3]))).toThrow("Not a FIT file");
+});
+
+test("rejects a file that was cut short", () => {
+  const file = fitFile([
+    [-3.2, 55.9],
+    [-3.1, 55.95],
+  ]);
+  expect(() => readTrack(file.subarray(0, file.length - 10))).toThrow("damaged");
 });
 
 test("simplifying drops points on a straight line but keeps corners", () => {
