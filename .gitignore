@@ -49,3 +49,6 @@ next-env.d.ts
 
 # imported activities: private
 /.data/
+
+# written by the sync tests
+/e2e/data/sync/

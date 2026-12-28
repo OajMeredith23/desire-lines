@@ -19,14 +19,13 @@ npm run storybook   # the design system, http://localhost:6006
 ## Import from Garmin
 
 Create a key on [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken)
-and put it in `.env.local` as `GARMIN_API_KEY=...`. Then:
+and put it in `.env.local` as `GARMIN_API_KEY=...`. Restart the app, then press **Sync**.
 
-```sh
-npm run import:garmin
-```
+Your outdoor activities are saved in `.data/`, which Git ignores. The first sync can take
+several minutes. Later ones fetch only what is new. To see progress and totals, run
+`npm run import:garmin` in a terminal and reload the app.
 
-Then reload the app. The import saves your outdoor activities in `.data/`, which Git ignores. Later runs fetch only what
-is new. The key is for your own data and expires after a year at most.
+The key is for your own data and expires after a year at most.
 
 ## Check it
 

@@ -3,7 +3,6 @@ import { unzipFirst } from "./unzip";
 
 const BASE_URL = "https://personal.connectapi.garmin.com";
 const PAGE_SIZE = 99;
-const MAX_ATTEMPTS = 5;
 const LONGEST_WAIT_SECONDS = 120;
 
 /** A problem worth stopping for. The message is safe to show and holds no secrets. */
@@ -27,6 +26,8 @@ export interface GarminClient {
 export interface GarminClientOptions {
   apiKey: string;
   baseUrl?: string;
+  /** How often to try each request before giving up. */
+  attempts?: number;
   fetch?: typeof fetch;
   sleep?: (milliseconds: number) => Promise<void>;
   onWait?: (seconds: number) => void;
@@ -36,6 +37,7 @@ export interface GarminClientOptions {
 export function createGarminClient({
   apiKey,
   baseUrl = BASE_URL,
+  attempts = 5,
   fetch: send = fetch,
   sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
   onWait,
@@ -54,7 +56,7 @@ export function createGarminClient({
       const temporary = status === undefined || status === 429 || status >= 500;
       const asked = Number(response?.headers.get("retry-after"));
       const wait = asked > 0 ? asked : 2 ** attempt;
-      if (!temporary || attempt === MAX_ATTEMPTS || wait > LONGEST_WAIT_SECONDS) {
+      if (!temporary || attempt === attempts || wait > LONGEST_WAIT_SECONDS) {
         throw new GarminError(explain(status), status);
       }
       onWait?.(wait);

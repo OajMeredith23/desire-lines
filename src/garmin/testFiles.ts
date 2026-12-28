@@ -1,3 +1,4 @@
+import { deflateRawSync } from "node:zlib";
 import { Encoder, Profile, type FileIdMesg, type RecordMesg } from "@garmin/fitsdk";
 import type { Position } from "@/domain/types";
 
@@ -26,4 +27,18 @@ export function fitFile(points: (Position | null)[]): Buffer {
     } as RecordMesg);
   });
   return Buffer.from(encoder.close());
+}
+
+/** A minimal ZIP holding one file, as Garmin sends recordings. */
+export function zipFile(name: string, content: Buffer, compress = true): Buffer {
+  const data = compress ? deflateRawSync(content) : content;
+  const header = Buffer.alloc(30);
+  header.write("PK\x03\x04", "latin1");
+  header.writeUInt16LE(name.length, 26);
+  const entry = Buffer.alloc(46);
+  entry.write("PK\x01\x02", "latin1");
+  entry.writeUInt16LE(compress ? 8 : 0, 10);
+  entry.writeUInt32LE(data.length, 20);
+  entry.writeUInt16LE(name.length, 28);
+  return Buffer.concat([header, Buffer.from(name), data, entry, Buffer.from(name)]);
 }

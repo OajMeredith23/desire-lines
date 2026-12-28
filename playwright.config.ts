@@ -2,7 +2,17 @@ import { defineConfig, devices } from "@playwright/test";
 
 const APP = "http://localhost:3100";
 const APP_IMPORTED = "http://localhost:3101";
+const APP_SYNC = "http://localhost:3102";
 const STORYBOOK = "http://localhost:6106";
+
+/**
+ * Next also reads .env.local, which can hold a real key. These win over it, so that no
+ * test can reach Garmin.
+ */
+const NOT_GARMIN = {
+  GARMIN_API_KEY: "invented",
+  GARMIN_API_URL: "http://localhost:3110",
+};
 
 /** Tests run against production builds: `npm run build` and `npm run build-storybook`. */
 export default defineConfig({
@@ -23,6 +33,11 @@ export default defineConfig({
       name: "app-imported",
       testMatch: "app.imported.spec.ts",
       use: { ...devices["Desktop Chrome"], baseURL: APP_IMPORTED },
+    },
+    {
+      name: "app-sync",
+      testMatch: "app.sync.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: APP_SYNC },
     },
     {
       name: "app-mobile",
@@ -47,13 +62,19 @@ export default defineConfig({
       command: "npx next start --hostname localhost -p 3100",
       url: APP,
       reuseExistingServer: false,
-      env: { DESIRE_LINES_DATA: "e2e/data/none" },
+      env: { ...NOT_GARMIN, DESIRE_LINES_DATA: "e2e/data/none" },
     },
     {
       command: "npx next start --hostname localhost -p 3101",
       url: APP_IMPORTED,
       reuseExistingServer: false,
-      env: { DESIRE_LINES_DATA: "e2e/data/imported" },
+      env: { ...NOT_GARMIN, DESIRE_LINES_DATA: "e2e/data/imported" },
+    },
+    {
+      command: "npx next start --hostname localhost -p 3102",
+      url: APP_SYNC,
+      reuseExistingServer: false,
+      env: { ...NOT_GARMIN, DESIRE_LINES_DATA: "e2e/data/sync" },
     },
     {
       command: "node scripts/serve-static.mjs storybook-static 6106",

@@ -19,4 +19,5 @@ Commands and folder layout are in README.md. Component rules are in
 - `.data/` holds real recordings of where the user goes. Do not read, print or commit it.
   Use `src/garmin/testFiles.ts` to make invented files instead.
 - Set `DESIRE_LINES_DATA` to a test folder whenever you start the app yourself, so that it does
-  not load `.data/`. `next dev` and `next start` must keep `--hostname localhost`.
+  not load `.data/`. Set `GARMIN_API_KEY=invented` and `GARMIN_API_URL=http://localhost:3110`
+  too: Next reads the real key from `.env.local`, and pressing Sync would use it. `next dev` and `next start` must keep `--hostname localhost`.

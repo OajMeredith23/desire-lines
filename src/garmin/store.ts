@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Activity } from "@/domain/types";
 
@@ -16,6 +16,8 @@ export interface GarminStore {
   /** Null if nothing has been imported yet. */
   readActivities(): Promise<Activity[] | null>;
   writeActivities(activities: Activity[]): Promise<void>;
+  /** When activities were last written. Null if nothing has been imported yet. */
+  lastImport(): Promise<Date | null>;
 }
 
 /** Keeps the original recordings, and the activities made from them, in a folder. */
@@ -39,12 +41,17 @@ export function createGarminStore(folder = garminFolder()): GarminStore {
       return content ? JSON.parse(content.toString("utf8")) : null;
     },
     writeActivities: (activities) => write(activitiesFile, JSON.stringify(activities)),
+    lastImport: () => ifPresent(async () => (await stat(activitiesFile)).mtime),
   };
 }
 
-async function readIfPresent(path: string): Promise<Buffer | null> {
+function readIfPresent(path: string): Promise<Buffer | null> {
+  return ifPresent(() => readFile(path));
+}
+
+async function ifPresent<T>(read: () => Promise<T>): Promise<T | null> {
   try {
-    return await readFile(path);
+    return await read();
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;

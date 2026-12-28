@@ -1,21 +1,7 @@
 /** @jest-environment node */
-import { deflateRawSync } from "node:zlib";
 import { createGarminClient, GarminError } from "./client";
+import { zipFile } from "./testFiles";
 import { unzipFirst } from "./unzip";
-
-/** A minimal ZIP holding one file. */
-function zip(name: string, content: Buffer, compress = true): Buffer {
-  const data = compress ? deflateRawSync(content) : content;
-  const header = Buffer.alloc(30);
-  header.write("PK\x03\x04", "latin1");
-  header.writeUInt16LE(name.length, 26);
-  const entry = Buffer.alloc(46);
-  entry.write("PK\x01\x02", "latin1");
-  entry.writeUInt16LE(compress ? 8 : 0, 10);
-  entry.writeUInt32LE(data.length, 20);
-  entry.writeUInt16LE(name.length, 28);
-  return Buffer.concat([header, Buffer.from(name), data, entry, Buffer.from(name)]);
-}
 
 const token = () => new Response("aa.bb.cc\n");
 const page = (first: number, count: number) =>
@@ -105,8 +91,8 @@ test("unpacks a downloaded recording", async () => {
   const file = Buffer.from("recording");
   const { client } = setUp(
     token,
-    () => new Response(new Uint8Array(zip("1.fit", file))),
-    () => new Response(new Uint8Array(zip("1.gpx", file))),
+    () => new Response(new Uint8Array(zipFile("1.fit", file))),
+    () => new Response(new Uint8Array(zipFile("1.gpx", file))),
   );
   expect(await client.downloadFit(1)).toEqual(file);
   expect(await client.downloadFit(1)).toBeNull();
@@ -114,6 +100,6 @@ test("unpacks a downloaded recording", async () => {
 
 test("reads files stored without compression", () => {
   const file = Buffer.from("recording");
-  expect(unzipFirst(zip("A.FIT", file, false), ".fit")).toEqual(file);
+  expect(unzipFirst(zipFile("A.FIT", file, false), ".fit")).toEqual(file);
   expect(unzipFirst(Buffer.from("not a zip"), ".fit")).toBeNull();
 });

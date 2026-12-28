@@ -6,6 +6,7 @@ import { FilterBar } from "@/components/domain/FilterBar";
 import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
 import { RoutePanel } from "@/components/domain/RoutePanel";
+import { SyncStatus, type SyncStatusProps } from "@/components/domain/SyncStatus";
 import { AppShell } from "@/components/layout/AppShell";
 import { RouteMap } from "@/components/map/RouteMap";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,9 +21,17 @@ export interface RouteExplorerProps {
   activities: readonly Activity[];
   /** Says that the routes are invented, and how to see real ones. */
   sample?: boolean;
+  lastSync: SyncStatusProps["lastSync"];
+  onSync: SyncStatusProps["onSync"];
 }
 
-export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps) {
+export function RouteExplorer({
+  routes,
+  activities,
+  sample,
+  lastSync,
+  onSync,
+}: RouteExplorerProps) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A clicked spot that several routes share. `selectedId` is then the one on top.
@@ -95,54 +104,58 @@ export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps
       panelOpen={panelOpen}
       onPanelOpenChange={setPanelOpen}
       panel={
-        activities.length === 0 ? (
-          <EmptyState
-            icon={<MapPin />}
-            title="No outdoor activities yet"
-            description="Record one with GPS, sync it to Garmin Connect, then run the import again."
-          />
-        ) : (
-          <div className="flex flex-col gap-4">
-            {sample && (
-              <p className="rounded-md bg-surface-sunken p-3 text-sm text-text-muted">
-                These routes are invented. To see your own, run{" "}
-                <code className="text-text">npm run import:garmin</code> and reload.
-              </p>
-            )}
-            <FilterBar
-              value={filters}
-              onValueChange={setFilters}
-              longest={longest}
-              tags={tags}
+        <div className="flex flex-col gap-4">
+          <SyncStatus lastSync={lastSync} onSync={onSync} />
+          {activities.length === 0 ? (
+            <EmptyState
+              icon={<MapPin />}
+              title="No outdoor activities yet"
+              description="Record one with GPS and send it to Garmin Connect, then sync again."
             />
-            <p role="status" className="text-sm text-text-muted">
-              {count(matches.length, "route")},{" "}
-              {count(activityCount, "activity", "activities")}
-            </p>
-            {here.length > 0 ? (
-              <PlacePanel
-                key={place?.centre.join()}
-                activities={activitiesHere}
-                routeCount={here.length}
-                onBack={goBack}
-                onHover={hoverActivity}
+          ) : (
+            <>
+              {sample && (
+                <p className="rounded-md bg-surface-sunken p-3 text-sm text-text-muted">
+                  These routes are invented. Sync with Garmin to see your own.
+                </p>
+              )}
+              <FilterBar
+                value={filters}
+                onValueChange={setFilters}
+                longest={longest}
+                tags={tags}
               />
-            ) : selected && !place ? (
-              <RoutePanel match={selected} onBack={goBack} />
-            ) : (
-              <RouteList
-                matches={matches}
-                onSelect={select}
-                onHover={setHoveredId}
-                hoveredId={hoveredId}
-                autoFocusId={returnFocusTo}
-              />
-            )}
-          </div>
-        )
+              <p role="status" className="text-sm text-text-muted">
+                {count(matches.length, "route")},{" "}
+                {count(activityCount, "activity", "activities")}
+              </p>
+              {here.length > 0 ? (
+                <PlacePanel
+                  key={place?.centre.join()}
+                  activities={activitiesHere}
+                  routeCount={here.length}
+                  onBack={goBack}
+                  onHover={hoverActivity}
+                />
+              ) : selected && !place ? (
+                <RoutePanel match={selected} onBack={goBack} />
+              ) : (
+                <RouteList
+                  matches={matches}
+                  onSelect={select}
+                  onHover={setHoveredId}
+                  hoveredId={hoveredId}
+                  autoFocusId={returnFocusTo}
+                />
+              )}
+            </>
+          )}
+        </div>
       }
     >
       <RouteMap
+        // Starts again at the right place when real routes replace the sample.
+        key={sample ? "sample" : activities.length > 0 ? "own" : "empty"}
         routes={visibleRoutes}
         selectedIds={highlighted}
         place={here.length > 0 ? place : null}
