@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- brand/app-icon.svg with rounded corners and a larger, bolder mark, to stay clear at 16px. -->
+  <rect width="512" height="512" rx="112" fill="#b8135a"/>
+  <path d="M96 416V96H416" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 416C156 274 233 349 286 264S333 141 416 96" fill="none" stroke="#fff" stroke-width="76" stroke-linecap="round"/>
+</svg>

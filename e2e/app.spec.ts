@@ -111,6 +111,15 @@ test("a filter that hides the selected route returns to the list", async ({ page
   await expect(page.getByRole("list", { name: "Routes" })).toBeVisible();
 });
 
+test("has icons for browser tabs and phone home screens", async ({ page, request }) => {
+  const icons = page.locator('link[rel="icon"], link[rel="apple-touch-icon"]');
+  await expect(icons).toHaveCount(3);
+  for (const icon of await icons.all()) {
+    const response = await request.get((await icon.getAttribute("href"))!);
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  }
+});
+
 test("remembers the chosen theme", async ({ page }) => {
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await mapReady(page);
