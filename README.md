@@ -51,6 +51,23 @@ A copy is kept in `.data/backups` for each of the last 30 days with a change. Fo
 somewhere else, use **Download favourites and notes** below the route list. To restore one,
 stop the app, replace `.data/route-details.json` with it, then start the app again.
 
+## Open it from other devices
+
+`npm run dev` and `npm start` accept connections only from the computer they run on. Started any
+other way, the app needs a passcode of at least six characters and will not start without one:
+
+```sh
+DESIRE_LINES_PASSCODE=...   # in .env.local, or passed in when a container starts
+```
+
+Each device asks for it once and is then remembered for up to 400 days. **Forget all devices**,
+below the route list, signs them all out. So does changing the passcode. After five wrong
+attempts, each further one has to wait longer.
+
+**Use it only on a network you trust, such as at home.** The connection is not encrypted, so
+someone on the same network with the right tools could read the passcode and your rides as
+they pass. Do not open the app to the internet or to public Wi-Fi.
+
 ## Check it
 
 ```sh
@@ -79,6 +96,7 @@ npx playwright test --project=visual --update-snapshots
 | `src/features`   | Screens assembled from components                      |
 | `src/garmin`     | Reading activities from Garmin                         |
 | `src/details`    | Storing favourites, names and notes                    |
+| `src/access`     | The passcode and remembered devices                    |
 | `src/fixtures`   | Invented data                                          |
 | `src/docs`       | Storybook foundation pages                             |
 | `e2e`            | Playwright tests                                       |
