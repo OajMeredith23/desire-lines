@@ -10,14 +10,14 @@ import { blankBasemap, mapReady } from "./helpers";
 const DATA = "e2e/data/sync";
 const GARMIN_PORT = 3110;
 
-const paths: Record<number, Position[]> = {
+const paths: Record<number, [...Position, height: number][]> = {
   1: [
-    [2.6, 39.6],
-    [2.7, 39.7],
+    [2.6, 39.6, 20],
+    [2.7, 39.7, 220],
   ],
   2: [
-    [2.8, 39.6],
-    [2.9, 39.5],
+    [2.8, 39.6, 30],
+    [2.9, 39.5, 40],
   ],
 };
 
@@ -79,6 +79,7 @@ test("the first sync replaces the sample routes, and the next adds new ones", as
 
   // An open route stays open while the list behind it grows.
   await page.getByRole("button", { name: /Invented ride 1/ }).click();
+  await expect(page.getByRole("figure")).toContainText("One main climb of 200 m");
   ids = [2, 1];
   await sync.click();
   await expect(page.getByRole("status")).toHaveText("2 routes, 2 activities");

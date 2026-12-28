@@ -9,6 +9,9 @@ export type Tag = (typeof TAGS)[number];
 
 export type Position = [longitude: number, latitude: number];
 
+/** Metres from the start, and metres above sea level. */
+export type ProfilePoint = [distance: number, height: number];
+
 /** A circle on the ground. */
 export interface Place {
   centre: Position;
@@ -37,6 +40,8 @@ export interface ActivitySummary {
 /** A ride with its recorded path. Importers map onto this shape. */
 export interface Activity extends ActivitySummary {
   geometry: Position[];
+  /** Left out when height was not recorded. */
+  profile?: ProfilePoint[];
 }
 
 export const SURFACES = ["road", "gravel"] as const;
@@ -61,6 +66,8 @@ export interface Route {
   id: string;
   name: string;
   geometry: Position[];
+  /** From the ride that gave the route its line. Left out if it has no heights. */
+  profile?: ProfilePoint[];
   /** Newest first. */
   activityIds: string[];
   details?: RouteDetails;

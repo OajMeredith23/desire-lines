@@ -18,7 +18,13 @@ import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
 import { ReviewRoutes } from "./ReviewRoutes";
 import { RideIdeas } from "./RideIdeas";
 import { matchesThrough } from "@/domain/passesThrough";
-import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
+import {
+  TAGS,
+  type Activity,
+  type Place,
+  type Position,
+  type Route,
+} from "@/domain/types";
 import { useReview } from "./useReview";
 import { useRouteDetails, type SaveDetails } from "./useRouteDetails";
 
@@ -60,6 +66,8 @@ export function RouteExplorer({
   // The activity whose route was opened from the list of a clicked spot.
   const [opened, setOpened] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Where the elevation graph is being read out.
+  const [spot, setSpot] = useState<Position | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
   // Covers the map. The ideas and the review can each open a route on the map, which
@@ -285,6 +293,7 @@ export function RouteExplorer({
                 <RoutePanel
                   match={openRoute}
                   onBack={goBack}
+                  onSpot={setSpot}
                   backLabel={
                     openedFrom
                       ? SCREEN_NAMES[openedFrom.screen]
@@ -339,6 +348,7 @@ export function RouteExplorer({
         activities={visibleActivities}
         selectedIds={highlighted}
         place={here.length > 0 ? place : null}
+        spot={spot}
         hoveredId={hoveredId}
         onSelect={selectOnMap}
         onHover={setHoveredId}

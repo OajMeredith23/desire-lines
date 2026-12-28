@@ -25,6 +25,9 @@ Your bike rides are saved in `.data/`, which Git ignores. The first sync can tak
 several minutes. Later ones fetch only what is new. To see progress and totals, run
 `npm run import:garmin` in a terminal and reload the app.
 
+Elevation graphs come from the heights in your recordings. If you imported rides before the
+graphs were added, sync once more to see them. Nothing is downloaded again.
+
 The key is for your own data and expires after a year at most.
 
 ## Where shall I ride?

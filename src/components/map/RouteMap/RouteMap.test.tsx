@@ -49,7 +49,10 @@ test("draws the routes once the style loads, then updates when they change", asy
   rerender(
     <RouteMap routes={fixtureRoutes.slice(0, 1)} activities={fixtureActivities} />,
   );
-  const drawn = source.setData.mock.calls.map(([data]) => data.features.length);
+  // Without the calls for the place and spot, which are empty here.
+  const drawn = source.setData.mock.calls
+    .map(([data]) => data.features.length)
+    .filter(Boolean);
   // The one route, then each of its activities.
   expect(drawn.slice(-2)).toEqual([1, fixtureRoutes[0].activityIds.length]);
 });
@@ -126,6 +129,21 @@ test("hovering picks out one of several selected routes, but not the only one", 
     />,
   );
   expect(hovered()).toEqual(idFilter([]));
+});
+
+test("puts a dot at a spot, and takes it away again", async () => {
+  const { rerender } = await renderMap();
+  act(() => handlers["style.load"]());
+  const show = (spot: [number, number] | null) =>
+    rerender(
+      <RouteMap routes={fixtureRoutes} activities={fixtureActivities} spot={spot} />,
+    );
+  show([-3.158, 55.953]);
+  expect(source.setData.mock.lastCall[0].features).toMatchObject([
+    { geometry: { type: "Point", coordinates: [-3.158, 55.953] } },
+  ]);
+  show(null);
+  expect(source.setData.mock.lastCall[0].features).toEqual([]);
 });
 
 test("falls back to a blank background when the basemap fails", async () => {

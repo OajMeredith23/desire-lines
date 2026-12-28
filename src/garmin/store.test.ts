@@ -26,6 +26,18 @@ test("works out the routes once for each import", async () => {
   expect(after?.routes).toHaveLength(2);
 });
 
+test("heights are kept on routes only, as rides do not show them", async () => {
+  const store = createGarminStore(folder);
+  const profile: [number, number][] = [
+    [0, 40],
+    [9000, 180],
+  ];
+  await store.writeActivities([{ ...first, profile }]);
+  const result = await store.readRoutes();
+  expect(result?.routes[0].profile).toEqual(profile);
+  expect(result?.activities[0].profile).toBeUndefined();
+});
+
 test("tries again after a file that could not be read", async () => {
   const store = createGarminStore(folder);
   await writeFile(join(folder, "activities.json"), "{ damaged");

@@ -5,9 +5,11 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { RouteMatch } from "@/domain/filterRoutes";
 import { formatDistance, formatDuration } from "@/domain/format";
-import type { Units } from "@/domain/types";
+import { pointAlong } from "@/domain/pointAlong";
+import type { Position, Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { ActivityList } from "../ActivityList";
+import { ElevationGraph } from "../ElevationGraph";
 import { RouteDetailsEditor, type RouteDetailsEditorProps } from "../RouteDetailsEditor";
 import { Stat } from "../Stat";
 
@@ -18,6 +20,11 @@ export interface RoutePanelProps {
   backLabel?: string;
   /** Leave out when details cannot be changed, as for sample routes. */
   onSaveDetails?: RouteDetailsEditorProps["onSave"];
+  /**
+   * Called with the place being read out on the elevation graph, or null when none is.
+   * Must not change between renders.
+   */
+  onSpot?: (spot: Position | null) => void;
   units?: Units;
 }
 
@@ -27,6 +34,7 @@ export function RoutePanel({
   onBack,
   backLabel = "All routes",
   onSaveDetails,
+  onSpot,
   units,
 }: RoutePanelProps) {
   const { route, activities } = match;
@@ -35,6 +43,17 @@ export function RoutePanel({
   useEffect(() => {
     heading.current?.focus();
   }, [route.id]);
+
+  // Leaving the route ends the readout, which no event reports.
+  useEffect(() => () => onSpot?.(null), [onSpot, route.id]);
+
+  function readOut(distance: number | null) {
+    const length = route.profile?.at(-1)?.[0];
+    // As a share, because the line on the map is simplified and so a little shorter.
+    const spot =
+      distance === null || !length ? null : pointAlong(route.geometry, distance / length);
+    onSpot?.(spot);
+  }
 
   const totalDistance = activities.reduce((sum, a) => sum + a.distance, 0);
   const totalDuration = activities.reduce((sum, a) => sum + a.duration, 0);
@@ -59,13 +78,25 @@ export function RoutePanel({
         </p>
       </div>
       {onSaveDetails && (
-        <RouteDetailsEditor key={route.id} route={route} onSave={onSaveDetails} />
+        <RouteDetailsEditor
+          key={`details-${route.id}`}
+          route={route}
+          onSave={onSaveDetails}
+        />
       )}
       <dl className="grid grid-cols-3 gap-2">
         <Stat label="Times" value={String(activities.length)} />
         <Stat label="Total distance" value={formatDistance(totalDistance, units)} />
         <Stat label="Total time" value={formatDuration(totalDuration)} />
       </dl>
+      {route.profile && (
+        <ElevationGraph
+          key={`elevation-${route.id}`}
+          profile={route.profile}
+          onRead={readOut}
+          units={units}
+        />
+      )}
       <ActivityList activities={activities} units={units} />
     </section>
   );

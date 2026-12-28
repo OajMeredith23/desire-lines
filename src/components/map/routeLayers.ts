@@ -4,7 +4,7 @@ import type {
   LineLayerSpecification,
 } from "maplibre-gl";
 import type { FeatureCollection, LineString, Point } from "geojson";
-import type { Activity, Place, Position, Route } from "@/domain/types";
+import type { Activity, Position, Route } from "@/domain/types";
 
 /** One line for each route, to mark the hovered and selected ones. */
 export const SOURCE_ID = "routes";
@@ -14,6 +14,7 @@ export const HIT_LAYER = "routes-hit";
 /** How far from a line, in pixels, a click still counts. */
 export const HIT_RADIUS = 9;
 export const PLACE_ID = "place";
+export const SPOT_ID = "spot";
 export const HOVER_LAYER = "routes-hover";
 export const SELECTED_LAYERS = ["routes-selected-casing", "routes-selected"];
 
@@ -131,16 +132,18 @@ export function strandPaint(strand: Strand, hasSelection: boolean, token: TokenR
     : { "line-color": token(strand.color), "line-opacity": strand.opacity };
 }
 
-/** One point at the clicked place, or none. */
-export function placeFeature(place: Place | null): FeatureCollection<Point> {
+/** One point, or none. */
+export function pointFeature(
+  position: Position | undefined | null,
+): FeatureCollection<Point> {
   return {
     type: "FeatureCollection",
-    features: place
+    features: position
       ? [
           {
             type: "Feature",
             properties: {},
-            geometry: { type: "Point", coordinates: place.centre },
+            geometry: { type: "Point", coordinates: position },
           },
         ]
       : [],
@@ -158,6 +161,21 @@ export function placeLayer(token: TokenReader): CircleLayerSpecification {
       "circle-color": token("--route-casing"),
       "circle-stroke-width": 3,
       "circle-stroke-color": token("--route-selected"),
+    },
+  };
+}
+
+/** A dot on the selected route, like the one on its elevation graph. */
+export function spotLayer(token: TokenReader): CircleLayerSpecification {
+  return {
+    id: SPOT_ID,
+    type: "circle",
+    source: SPOT_ID,
+    paint: {
+      "circle-radius": 7,
+      "circle-color": token("--route"),
+      "circle-stroke-width": 3,
+      "circle-stroke-color": token("--route-casing"),
     },
   };
 }

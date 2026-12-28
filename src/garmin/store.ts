@@ -14,7 +14,7 @@ export interface GarminStore {
   writeFit(activityId: number, file: Buffer): Promise<void>;
   /** Bike rides only. Null if nothing has been imported yet. */
   readActivities(): Promise<Activity[] | null>;
-  /** The same rides, and their routes. Null if nothing has been imported yet. */
+  /** The same rides without their heights, and their routes. Null if nothing has been imported yet. */
   readRoutes(): Promise<RiddenRoutes | null>;
   writeActivities(activities: Activity[]): Promise<void>;
   /** When activities were last written. Null if nothing has been imported yet. */
@@ -58,7 +58,8 @@ export function createGarminStore(folder = garminFolder()): GarminStore {
       const known = ridden.get(activitiesFile);
       if (known?.version === version) return known.result;
       const result = readActivities().then((activities) => ({
-        activities: activities ?? [],
+        // Each route has the only heights that are shown, so the page need not load the rest.
+        activities: (activities ?? []).map((ride) => ({ ...ride, profile: undefined })),
         routes: groupRoutes(activities ?? []),
       }));
       ridden.set(activitiesFile, { version, result });

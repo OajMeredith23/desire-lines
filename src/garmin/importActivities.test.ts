@@ -43,6 +43,7 @@ test("imports bike rides and fetches nothing for the others", async () => {
   );
   expect(await importActivities(client, store)).toEqual({
     imported: 1,
+    withHeight: 0,
     downloaded: 1,
     notRides: 2,
     withoutGps: 0,
@@ -71,6 +72,27 @@ test("a second import fetches only what is new and drops what Garmin deleted", a
     "garmin-3",
     "garmin-2",
   ]);
+});
+
+test("rides already imported gain heights without downloading again", async () => {
+  const hilly = fitFile([
+    [-3.2, 55.9, 40],
+    [-3.15, 55.92, 180],
+    [-3.1, 55.95, 60],
+  ]);
+  const { client, store } = setUp([activity(1), activity(2)], async (id) =>
+    id === 1 ? hilly : line,
+  );
+  await importActivities(client, store);
+  // As an earlier version left it.
+  const [ride] = (await store.readActivities())!;
+  await store.writeActivities([{ ...ride, profile: undefined }]);
+
+  const result = await importActivities(client, store);
+  expect(result).toMatchObject({ imported: 2, withHeight: 1, downloaded: 0 });
+  const [first, second] = (await store.readActivities())!;
+  expect(first.profile?.map(([, height]) => height)).toEqual([40, 180, 60]);
+  expect(second.profile).toBeUndefined();
 });
 
 test("stops early when Garmin refuses, keeping what it has", async () => {

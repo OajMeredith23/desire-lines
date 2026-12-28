@@ -1,4 +1,4 @@
-import type { Activity, Position } from "@/domain/types";
+import type { Activity, Position, ProfilePoint } from "@/domain/types";
 
 /** The parts of Garmin's activity summary that we use. */
 export interface GarminActivity {
@@ -26,6 +26,7 @@ export function isRide(typeKey: string): boolean {
 export function toActivity(
   garmin: GarminActivity,
   geometry: Position[],
+  profile?: ProfilePoint[],
 ): Activity | null {
   if (!isRide(garmin.activityType.typeKey) || geometry.length < 2) return null;
   return {
@@ -39,5 +40,6 @@ export function toActivity(
     elevationGain: garmin.elevationGain ?? 0,
     tags: [],
     geometry,
+    profile,
   };
 }

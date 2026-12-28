@@ -34,6 +34,7 @@ export function groupRoutes(activities: readonly Activity[]): Route[] {
       id: `route-${first.id}`,
       name: newestFirst[0].name,
       geometry: first.geometry,
+      profile: first.profile,
       activityIds: newestFirst.map((activity) => activity.id),
     }));
 }

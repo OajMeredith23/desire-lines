@@ -22,6 +22,7 @@ async function main() {
   console.log(
     `\nReady for the map: ${result.imported} (${result.downloaded} new downloads)`,
   );
+  console.log(`With height, for elevation graphs: ${result.withHeight}`);
   console.log(
     `Left out: ${result.notRides} other sports, virtual or indoor, ${result.withoutGps} without GPS`,
   );
