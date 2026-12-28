@@ -1,6 +1,7 @@
 import { SPORTS, type Activity, type Route } from "@/domain/types";
 import {
   boundsOf,
+  LINE_WIDTH,
   mainArea,
   routeLayers,
   STRANDS,
@@ -120,7 +121,7 @@ test("colour builds up without the lines getting wider", () => {
   });
   const strands = layers.filter((layer) => layer.source === "activities").slice(0, -1);
   expect(new Set(strands.map((layer) => layer.paint?.["line-width"]))).toEqual(
-    new Set([3]),
+    new Set([LINE_WIDTH]),
   );
   // How much of its full colour a layer reaches when this many lines overlap.
   const strength = (opacity: number, times: number) => 1 - (1 - opacity) ** times;

@@ -24,6 +24,9 @@ export const PLACE_ID = "place";
 export const HOVER_LAYER = "routes-hover";
 export const SELECTED_LAYERS = ["routes-selected-casing", "routes-selected"];
 
+/** Width of an ordinary line, in pixels. */
+export const LINE_WIDTH = 2;
+
 /** Dash lengths, in multiples of line width. MapLegend draws the same patterns. */
 export const SPORT_DASHES: Record<Sport, number[] | undefined> = {
   ride: undefined,
@@ -221,7 +224,7 @@ export function routeLayers(options: {
           strandLayerId(sport, strand),
           ["==", ["get", "sport"], sport],
           {
-            "line-width": 3,
+            "line-width": LINE_WIDTH,
             ...strandPaint(strand, sport, colorBy, selectedIds.length > 0, token),
             ...(dashes && { "line-dasharray": dashes }),
           },
@@ -230,16 +233,16 @@ export function routeLayers(options: {
       );
     }),
     line(SELECTED_LAYERS[0], idFilter(selectedIds), {
-      "line-width": 9,
+      "line-width": 7,
       "line-color": token("--route-casing"),
     }),
     line(SELECTED_LAYERS[1], idFilter(selectedIds), {
-      "line-width": 5,
+      "line-width": 2 * LINE_WIDTH,
       "line-color": token("--route-selected"),
     }),
     // Above the selection, to pick out one route when several are selected.
     line(HOVER_LAYER, idFilter(hoveredId ? [hoveredId] : []), {
-      "line-width": 6,
+      "line-width": 2 * LINE_WIDTH,
       "line-color": token("--route-hover"),
     }),
     // Invisible and wide, so thin lines are easy to hit.

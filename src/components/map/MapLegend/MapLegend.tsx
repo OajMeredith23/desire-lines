@@ -1,8 +1,6 @@
 import { SPORT_LABELS } from "@/domain/labels";
 import type { Sport } from "@/domain/types";
-import { SPORT_DASHES } from "../routeLayers";
-
-const LINE_WIDTH = 3;
+import { LINE_WIDTH, SPORT_DASHES } from "../routeLayers";
 
 export interface MapLegendProps {
   /** Only the sports currently on the map. */
