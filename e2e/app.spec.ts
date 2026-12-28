@@ -1,0 +1,107 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { blankBasemap, coloursOnMap, mapReady } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await blankBasemap(page);
+  await page.clock.setFixedTime("2026-06-15T12:00:00Z");
+  await page.goto("/");
+  await mapReady(page);
+});
+
+test("starts with every route and no page errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.reload();
+  await mapReady(page);
+  await expect(page.getByRole("status")).toHaveText("9 routes, 24 activities");
+  await expect.poll(() => coloursOnMap(page)).toBeGreaterThan(5);
+  expect(errors).toEqual([]);
+});
+
+test("filters by date, distance and tag, then clears", async ({ page }) => {
+  const status = page.getByRole("status");
+  await page.getByRole("button", { name: "Dates: Any time" }).click();
+  await page.getByRole("button", { name: "Last year" }).click();
+  await expect(status).toHaveText("7 routes, 8 activities");
+
+  await page.getByRole("button", { name: "Long", exact: true }).click();
+  await expect(status).toHaveText("2 routes, 2 activities");
+
+  await page.getByRole("button", { name: /^Distance/ }).click();
+  await page.getByRole("slider", { name: "Minimum distance" }).press("PageUp");
+  await page.getByRole("slider", { name: "Minimum distance" }).press("PageUp");
+  await page.getByRole("slider", { name: "Minimum distance" }).press("PageUp");
+  await page.keyboard.press("Escape");
+  await expect(status).toHaveText("1 route, 1 activity");
+  await expect(page.getByRole("button", { name: /East Lothian coast/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(status).toHaveText("9 routes, 24 activities");
+});
+
+test("selecting a route shows its activities with source links", async ({ page }) => {
+  await page.getByRole("button", { name: /Pentlands loop/ }).click();
+  await expect(page.getByRole("heading", { name: "Pentlands loop" })).toBeFocused();
+  const links = page.getByRole("link", { name: /^View on Strava/ });
+  await expect(links).toHaveCount(3);
+  await expect(links.first()).toHaveAttribute(
+    "href",
+    "https://www.strava.com/activities/pentland-ride-1",
+  );
+});
+
+test("the same journey works with only the keyboard", async ({ page }) => {
+  const route = page.getByRole("button", { name: /Waterfront run/ });
+  for (let i = 0; i < 40; i++) {
+    if (await route.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(route).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Waterfront run" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter");
+  await expect(route).toBeFocused();
+});
+
+test("a filter that hides the selected route returns to the list", async ({ page }) => {
+  await page.getByRole("button", { name: /Cramond paddle/ }).click();
+  await page.getByRole("button", { name: "Race", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Routes" })).toBeVisible();
+});
+
+test("remembers the chosen theme", async ({ page }) => {
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await mapReady(page);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("still shows routes when the basemap is unreachable", async ({ page }) => {
+  await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText("The background map could not load")).toBeVisible();
+  await mapReady(page);
+  await expect.poll(() => coloursOnMap(page)).toBeGreaterThan(5);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`has no accessibility violations in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await mapReady(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
+
+test("the map attribution follows the dark theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  // --surface-raised in the dark theme.
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toHaveCSS(
+    "background-color",
+    "rgb(35, 35, 33)",
+  );
+});

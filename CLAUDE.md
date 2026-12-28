@@ -1,0 +1,18 @@
+@AGENTS.md
+
+# Desire Lines
+
+Commands and folder layout are in README.md. Component rules are in
+`src/docs/Contributing.mdx`.
+
+- Use Node from `.nvmrc`. Jest and ESLint do not support Node 23.
+- Components use semantic tokens only (`bg-surface`, `text-text-muted`). Tailwind's palette
+  is disabled, so `bg-gray-100` silently does nothing.
+- Every component folder has the component, stories, a test and `index.ts`.
+- Jest tests must not import story files: Storybook packages are ESM-only.
+- `maplibre-gl` is ESM-only and needs WebGL. Mock it in Jest; test drawing in Playwright.
+- MapLibre's stylesheet is unlayered, so it overrides Tailwind classes on its container.
+- `startedAt` is local wall-clock time with no zone. Compare its first ten characters; do
+  not pass it through `Date`.
+- Fixtures are invented. Never commit real GPS traces, tokens or Strava responses.
+- Links to Strava must read "View on Strava".

@@ -1,0 +1,46 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const APP = "http://localhost:3100";
+const STORYBOOK = "http://localhost:6106";
+
+/** Tests run against production builds: `npm run build` and `npm run build-storybook`. */
+export default defineConfig({
+  testDir: "e2e",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : 6,
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  use: { trace: "retain-on-failure", timezoneId: "Europe/London", locale: "en-GB" },
+  projects: [
+    {
+      name: "app",
+      testMatch: "app.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: APP },
+    },
+    {
+      name: "app-mobile",
+      testMatch: "app.mobile.spec.ts",
+      use: { ...devices["Pixel 7"], baseURL: APP },
+    },
+    {
+      name: "storybook",
+      testMatch: ["storybook/a11y.spec.ts", "storybook/map.spec.ts"],
+      use: { ...devices["Desktop Chrome"], baseURL: STORYBOOK },
+    },
+    {
+      // Baselines are drawn on macOS. Other systems render text differently.
+      name: "visual",
+      testMatch: "storybook/visual.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: STORYBOOK },
+    },
+  ],
+  webServer: [
+    { command: "npx next start -p 3100", url: APP, reuseExistingServer: false },
+    {
+      command: "node scripts/serve-static.mjs storybook-static 6106",
+      url: `${STORYBOOK}/index.json`,
+      reuseExistingServer: false,
+    },
+  ],
+});
