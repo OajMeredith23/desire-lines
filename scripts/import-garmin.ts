@@ -1,4 +1,5 @@
 // Imports outdoor activities from Garmin into .data/garmin. Run: npm run import:garmin
+import { groupRoutes } from "@/domain/groupRoutes";
 import { createGarminClient } from "@/garmin/client";
 import { importActivities } from "@/garmin/importActivities";
 import { createGarminStore, GARMIN_FOLDER } from "@/garmin/store";
@@ -13,7 +14,8 @@ async function main() {
     onWait: (seconds) => console.log(`Waiting ${seconds} seconds before trying again.`),
   });
   console.log("Asking Garmin for your activities.");
-  const result = await importActivities(client, createGarminStore(), (done, total) => {
+  const store = createGarminStore();
+  const result = await importActivities(client, store, (done, total) => {
     if (done % 25 === 0 || done === total) console.log(`  ${done} of ${total}`);
   });
 
@@ -24,6 +26,13 @@ async function main() {
     `Left out: ${result.notOutdoors} virtual or indoor, ${result.withoutGps} without GPS`,
   );
   if (result.failed) console.log(`Could not be read: ${result.failed}`);
+  const repeats = groupRoutes(await store.readActivities()).map(
+    (r) => r.activityIds.length,
+  );
+  console.log(
+    `Routes: ${repeats.length}. Done more than once: ${repeats.filter((n) => n > 1).length}. ` +
+      `Most repeats: ${Math.max(0, ...repeats)}.`,
+  );
   console.log(`Saved in ${GARMIN_FOLDER}`);
   if (result.stoppedBecause) {
     console.error(
