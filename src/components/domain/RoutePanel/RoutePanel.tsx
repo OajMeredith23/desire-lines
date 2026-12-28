@@ -14,13 +14,21 @@ import { Stat } from "../Stat";
 export interface RoutePanelProps {
   match: RouteMatch;
   onBack: () => void;
+  /** Where `onBack` leads. */
+  backLabel?: string;
   /** Leave out when details cannot be changed, as for sample routes. */
   onSaveDetails?: RouteDetailsEditorProps["onSave"];
   units?: Units;
 }
 
 /** Details of the selected route. Takes focus when the route changes. */
-export function RoutePanel({ match, onBack, onSaveDetails, units }: RoutePanelProps) {
+export function RoutePanel({
+  match,
+  onBack,
+  backLabel = "All routes",
+  onSaveDetails,
+  units,
+}: RoutePanelProps) {
   const { route, activities } = match;
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -35,7 +43,7 @@ export function RoutePanel({ match, onBack, onSaveDetails, units }: RoutePanelPr
     <section aria-labelledby="route-heading" className="flex flex-col gap-4">
       <Button variant="ghost" size="sm" onClick={onBack} className="-ml-3 self-start">
         <ArrowLeft aria-hidden className="size-4" />
-        All routes
+        {backLabel}
       </Button>
       <div>
         <h2

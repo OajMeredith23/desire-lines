@@ -5,10 +5,19 @@ export interface ActivityListProps {
   activities: readonly ActivitySummary[];
   /** Called on pointer or keyboard focus, so the map can highlight the route. */
   onHover?: (activityId: string | null) => void;
+  /** Makes each card open something. */
+  onOpen?: (activityId: string) => void;
+  autoFocusId?: string | null;
   units?: Units;
 }
 
-export function ActivityList({ activities, onHover, units }: ActivityListProps) {
+export function ActivityList({
+  activities,
+  onHover,
+  onOpen,
+  autoFocusId,
+  units,
+}: ActivityListProps) {
   return (
     <ul aria-label="Activities" className="flex flex-col gap-3">
       {activities.map((activity) => (
@@ -19,7 +28,12 @@ export function ActivityList({ activities, onHover, units }: ActivityListProps) 
           onFocus={() => onHover?.(activity.id)}
           onBlur={() => onHover?.(null)}
         >
-          <ActivityCard activity={activity} units={units} />
+          <ActivityCard
+            activity={activity}
+            onOpen={onOpen && (() => onOpen(activity.id))}
+            autoFocus={activity.id === autoFocusId}
+            units={units}
+          />
         </li>
       ))}
     </ul>

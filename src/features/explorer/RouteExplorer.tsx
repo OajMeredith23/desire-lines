@@ -46,6 +46,8 @@ export function RouteExplorer({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A clicked spot that several routes share. `selectedId` is then the one on top.
   const [place, setPlace] = useState<Place | null>(null);
+  // The activity whose route was opened from the list of a clicked spot.
+  const [opened, setOpened] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -87,11 +89,17 @@ export function RouteExplorer({
         .sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
     [here],
   );
-  const selectedRouteId = selected?.route.id;
+  const throughHere = here.find((match) =>
+    match.activities.some((activity) => activity.id === opened),
+  );
+  const openRoute = place
+    ? matches.find((match) => match.route.id === throughHere?.route.id)
+    : selected;
+  const openRouteId = openRoute?.route.id;
   const highlighted = useMemo(() => {
-    if (place) return here.map((match) => match.route.id);
-    return selectedRouteId ? [selectedRouteId] : [];
-  }, [place, here, selectedRouteId]);
+    if (openRouteId) return [openRouteId];
+    return here.map((match) => match.route.id);
+  }, [here, openRouteId]);
 
   function selectOnMap(id: string | null, clicked: Place) {
     select(id);
@@ -103,7 +111,18 @@ export function RouteExplorer({
     setHoveredId(match?.route.id ?? null);
   }
 
+  function openActivity(id: string) {
+    setOpened(id);
+    setHoveredId(null);
+    setReturnFocusTo(null);
+  }
+
   function goBack() {
+    if (openRoute && place) {
+      setOpened(null);
+      setReturnFocusTo(opened);
+      return;
+    }
     select(null);
     setReturnFocusTo(selectedId);
   }
@@ -111,6 +130,7 @@ export function RouteExplorer({
   function select(id: string | null) {
     setSelectedId(id);
     setPlace(null);
+    setOpened(null);
     setHoveredId(null);
     setReturnFocusTo(null);
     if (id) setPanelOpen(true);
@@ -153,23 +173,30 @@ export function RouteExplorer({
                 {count(matches.length, "route")},{" "}
                 {count(activityCount, "activity", "activities")}
               </p>
-              {here.length > 0 ? (
+              {openRoute ? (
+                <RoutePanel
+                  match={openRoute}
+                  onBack={goBack}
+                  backLabel={
+                    place
+                      ? `${count(activitiesHere.length, "activity", "activities")} through here`
+                      : undefined
+                  }
+                  onSaveDetails={
+                    canSaveDetails
+                      ? (changes) => save(openRoute.route, changes)
+                      : undefined
+                  }
+                />
+              ) : here.length > 0 ? (
                 <PlacePanel
                   key={place?.centre.join()}
                   activities={activitiesHere}
                   routeCount={here.length}
                   onBack={goBack}
                   onHover={hoverActivity}
-                />
-              ) : selected && !place ? (
-                <RoutePanel
-                  match={selected}
-                  onBack={goBack}
-                  onSaveDetails={
-                    canSaveDetails
-                      ? (changes) => save(selected.route, changes)
-                      : undefined
-                  }
+                  onOpen={openActivity}
+                  autoFocusId={returnFocusTo}
                 />
               ) : (
                 <>
