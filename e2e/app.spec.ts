@@ -81,6 +81,15 @@ test("clicking where routes meet lists every activity through that spot", async 
   await expect.poll(() => colourNear(page, { x, y }, brand)).toBe(true);
   await page.screenshot({ path: test.info().outputPath("hover.png") });
 
+  // Opening an activity shows its route, and going back returns to the same card.
+  const card = page.getByRole("article").nth(3).getByRole("button");
+  await card.click();
+  await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+  await expect(page.getByText("Total distance")).toBeVisible();
+  await page.getByRole("button", { name: "8 activities through here" }).click();
+  await expect(heading).toBeVisible();
+  await expect(card).toBeFocused();
+
   // Filters apply to the clicked spot as well.
   await page.getByRole("button", { name: "Long", exact: true }).click();
   await expect(

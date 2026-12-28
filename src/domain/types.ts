@@ -39,12 +39,26 @@ export interface Activity extends ActivitySummary {
   geometry: Position[];
 }
 
+/** What the user has said about a route. */
+export interface RouteDetails {
+  favourite: boolean;
+  /** Empty to use the recorded name. */
+  name: string;
+  note: string;
+  /** Never suggested as a ride idea. Still on the map. */
+  hidden: boolean;
+}
+
 /** A path on the map, shared by every activity that followed much the same way. */
 export interface Route {
   id: string;
   name: string;
   geometry: Position[];
+  /** Newest first. */
   activityIds: string[];
+  details?: RouteDetails;
+  /** The name before the user changed it. */
+  recordedName?: string;
 }
 
 export interface RouteFilters {

@@ -32,12 +32,13 @@ export function Input({
       >
         {label}
       </label>
+      {/* iPhones zoom in on fields with text smaller than 16px. */}
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={message ? `${inputId}-message` : undefined}
         className={cn(
-          "h-10 w-full rounded-md border bg-surface px-3 text-sm placeholder:text-text-muted",
+          "h-10 w-full rounded-md border bg-surface px-3 text-sm placeholder:text-text-muted max-md:text-base",
           "disabled:cursor-not-allowed disabled:opacity-50",
           error ? "border-danger" : "border-border-strong",
         )}

@@ -13,7 +13,12 @@ const meta = {
       </div>
     ),
   ],
-  args: { activities: fixtureActivities.slice(4, 8), routeCount: 2, onBack: fn() },
+  args: {
+    activities: fixtureActivities.slice(4, 8),
+    routeCount: 2,
+    onBack: fn(),
+    onOpen: fn(),
+  },
 } satisfies Meta<typeof PlacePanel>;
 
 export default meta;

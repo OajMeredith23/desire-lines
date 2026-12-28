@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const APP = "http://localhost:3100";
 const APP_IMPORTED = "http://localhost:3101";
 const APP_SYNC = "http://localhost:3102";
+const APP_DETAILS = "http://localhost:3103";
 const STORYBOOK = "http://localhost:6106";
 
 /**
@@ -40,6 +41,11 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], baseURL: APP_SYNC },
     },
     {
+      name: "app-details",
+      testMatch: "app.details.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: APP_DETAILS },
+    },
+    {
       name: "app-mobile",
       testMatch: "app.mobile.spec.ts",
       use: { ...devices["Pixel 7"], baseURL: APP },
@@ -75,6 +81,12 @@ export default defineConfig({
       url: APP_SYNC,
       reuseExistingServer: false,
       env: { ...NOT_GARMIN, DESIRE_LINES_DATA: "e2e/data/sync" },
+    },
+    {
+      command: "npx next start --hostname localhost -p 3103",
+      url: APP_DETAILS,
+      reuseExistingServer: false,
+      env: { ...NOT_GARMIN, DESIRE_LINES_DATA: "e2e/data/details" },
     },
     {
       command: "node scripts/serve-static.mjs storybook-static 6106",

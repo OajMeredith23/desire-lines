@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { count } from "@/domain/labels";
@@ -13,6 +13,10 @@ export interface PlacePanelProps {
   routeCount: number;
   onBack: () => void;
   onHover?: (activityId: string | null) => void;
+  /** Opens the route that an activity followed. */
+  onOpen: (activityId: string) => void;
+  /** Takes focus instead of the heading, when coming back from its route. */
+  autoFocusId?: string | null;
   units?: Units;
 }
 
@@ -25,13 +29,16 @@ export function PlacePanel({
   routeCount,
   onBack,
   onHover,
+  onOpen,
+  autoFocusId,
   units,
 }: PlacePanelProps) {
   const heading = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
+  const focusHeading = useEffectEvent(() => {
+    if (!autoFocusId) heading.current?.focus();
+  });
+  useEffect(() => focusHeading(), []);
 
   return (
     <section aria-labelledby="place-heading" className="flex flex-col gap-4">
@@ -50,7 +57,13 @@ export function PlacePanel({
         </h2>
         <p className="text-sm text-text-muted">On {count(routeCount, "route")}</p>
       </div>
-      <ActivityList activities={activities} onHover={onHover} units={units} />
+      <ActivityList
+        activities={activities}
+        onHover={onHover}
+        onOpen={onOpen}
+        autoFocusId={autoFocusId}
+        units={units}
+      />
     </section>
   );
 }

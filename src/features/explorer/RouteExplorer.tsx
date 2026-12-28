@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
+import { Download, MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
 import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
@@ -9,12 +9,14 @@ import { RoutePanel } from "@/components/domain/RoutePanel";
 import { SyncStatus, type SyncStatusProps } from "@/components/domain/SyncStatus";
 import { AppShell } from "@/components/layout/AppShell";
 import { RouteMap } from "@/components/map/RouteMap";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
 import { matchesThrough } from "@/domain/passesThrough";
 import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
+import { useRouteDetails, type SaveDetails } from "./useRouteDetails";
 
 export interface RouteExplorerProps {
   routes: readonly Route[];
@@ -23,19 +25,29 @@ export interface RouteExplorerProps {
   sample?: boolean;
   lastSync: SyncStatusProps["lastSync"];
   onSync: SyncStatusProps["onSync"];
+  canSaveDetails: boolean;
+  /** Says that favourites, names and notes could not be read. */
+  detailsDamaged?: boolean;
+  onSaveDetails: SaveDetails;
 }
 
 export function RouteExplorer({
-  routes,
+  routes: loadedRoutes,
   activities,
   sample,
   lastSync,
   onSync,
+  canSaveDetails,
+  detailsDamaged,
+  onSaveDetails,
 }: RouteExplorerProps) {
+  const { routes, save } = useRouteDetails(loadedRoutes, onSaveDetails);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A clicked spot that several routes share. `selectedId` is then the one on top.
   const [place, setPlace] = useState<Place | null>(null);
+  // The activity whose route was opened from the list of a clicked spot.
+  const [opened, setOpened] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [returnFocusTo, setReturnFocusTo] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -60,6 +72,10 @@ export function RouteExplorer({
   );
   // Undefined when filters hide the selected route, which shows the list again.
   const selected = matches.find((match) => match.route.id === selectedId);
+  const hasDetails = routes.some(
+    ({ details }) =>
+      details && (details.favourite || details.hidden || details.name || details.note),
+  );
   const activityCount = matches.reduce((sum, match) => sum + match.activities.length, 0);
 
   const here = useMemo(
@@ -73,11 +89,17 @@ export function RouteExplorer({
         .sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
     [here],
   );
-  const selectedRouteId = selected?.route.id;
+  const throughHere = here.find((match) =>
+    match.activities.some((activity) => activity.id === opened),
+  );
+  const openRoute = place
+    ? matches.find((match) => match.route.id === throughHere?.route.id)
+    : selected;
+  const openRouteId = openRoute?.route.id;
   const highlighted = useMemo(() => {
-    if (place) return here.map((match) => match.route.id);
-    return selectedRouteId ? [selectedRouteId] : [];
-  }, [place, here, selectedRouteId]);
+    if (openRouteId) return [openRouteId];
+    return here.map((match) => match.route.id);
+  }, [here, openRouteId]);
 
   function selectOnMap(id: string | null, clicked: Place) {
     select(id);
@@ -89,7 +111,18 @@ export function RouteExplorer({
     setHoveredId(match?.route.id ?? null);
   }
 
+  function openActivity(id: string) {
+    setOpened(id);
+    setHoveredId(null);
+    setReturnFocusTo(null);
+  }
+
   function goBack() {
+    if (openRoute && place) {
+      setOpened(null);
+      setReturnFocusTo(opened);
+      return;
+    }
     select(null);
     setReturnFocusTo(selectedId);
   }
@@ -97,6 +130,7 @@ export function RouteExplorer({
   function select(id: string | null) {
     setSelectedId(id);
     setPlace(null);
+    setOpened(null);
     setHoveredId(null);
     setReturnFocusTo(null);
     if (id) setPanelOpen(true);
@@ -123,6 +157,12 @@ export function RouteExplorer({
                   These routes are invented. Sync with Garmin to see your own.
                 </p>
               )}
+              {detailsDamaged && (
+                <p className="rounded-md bg-surface-sunken p-3 text-sm text-danger">
+                  Your favourites, names and notes could not be read, so they can&apos;t
+                  be shown or changed. The README explains how to restore a backup.
+                </p>
+              )}
               <FilterBar
                 value={filters}
                 onValueChange={setFilters}
@@ -133,24 +173,49 @@ export function RouteExplorer({
                 {count(matches.length, "route")},{" "}
                 {count(activityCount, "activity", "activities")}
               </p>
-              {here.length > 0 ? (
+              {openRoute ? (
+                <RoutePanel
+                  match={openRoute}
+                  onBack={goBack}
+                  backLabel={
+                    place
+                      ? `${count(activitiesHere.length, "activity", "activities")} through here`
+                      : undefined
+                  }
+                  onSaveDetails={
+                    canSaveDetails
+                      ? (changes) => save(openRoute.route, changes)
+                      : undefined
+                  }
+                />
+              ) : here.length > 0 ? (
                 <PlacePanel
                   key={place?.centre.join()}
                   activities={activitiesHere}
                   routeCount={here.length}
                   onBack={goBack}
                   onHover={hoverActivity}
-                />
-              ) : selected && !place ? (
-                <RoutePanel match={selected} onBack={goBack} />
-              ) : (
-                <RouteList
-                  matches={matches}
-                  onSelect={select}
-                  onHover={setHoveredId}
-                  hoveredId={hoveredId}
+                  onOpen={openActivity}
                   autoFocusId={returnFocusTo}
                 />
+              ) : (
+                <>
+                  <RouteList
+                    matches={matches}
+                    onSelect={select}
+                    onHover={setHoveredId}
+                    hoveredId={hoveredId}
+                    autoFocusId={returnFocusTo}
+                  />
+                  {hasDetails && (
+                    <Button asChild variant="ghost" size="sm" className="self-start">
+                      <a href="/route-details" download>
+                        <Download aria-hidden className="size-4" />
+                        Download favourites and notes
+                      </a>
+                    </Button>
+                  )}
+                </>
               )}
             </>
           )}
