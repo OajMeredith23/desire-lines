@@ -1,4 +1,10 @@
-import { attachDetails, changeDetails, NO_DETAILS, withDetails } from "./routeDetails";
+import {
+  attachDetails,
+  changeDetails,
+  NO_DETAILS,
+  readChanges,
+  withDetails,
+} from "./routeDetails";
 import type { Route } from "./types";
 
 /** Rides are given newest first, as routes list them. */
@@ -67,4 +73,11 @@ test("keeps details whose rides are missing, in case they come back", () => {
   const gone = { ...NO_DETAILS, rideIds: ["gone"], note: "Keep me" };
   const routes = [route("a")];
   expect(changeDetails(routes, [gone], routes[0], { favourite: true })).toContain(gone);
+});
+
+test("accepts only known details of the right type and length", () => {
+  expect(readChanges({ name: "Mine", rideIds: ["x"] })).toEqual({ name: "Mine" });
+  for (const bad of [null, "text", { favourite: "yes" }, { name: "x".repeat(81) }]) {
+    expect(readChanges(bad)).toBeNull();
+  }
 });

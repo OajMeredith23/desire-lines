@@ -27,6 +27,15 @@ several minutes. Later ones fetch only what is new. To see progress and totals, 
 
 The key is for your own data and expires after a year at most.
 
+## Favourites, names and notes
+
+A route's page lets you mark it as a favourite, give it a name and note, or keep it out of
+ride ideas. These are saved in `.data/route-details.json`. Imports never change them.
+
+A copy is kept in `.data/backups` for each of the last 30 days with a change. For a copy
+somewhere else, use **Download favourites and notes** below the route list. To restore one,
+stop the app, replace `.data/route-details.json` with it, then start the app again.
+
 ## Check it
 
 ```sh
@@ -54,6 +63,7 @@ npx playwright test --project=visual --update-snapshots
 | `src/domain`     | Activities, routes, filtering and formatting. No React |
 | `src/features`   | Screens assembled from components                      |
 | `src/garmin`     | Reading activities from Garmin                         |
+| `src/details`    | Storing favourites, names and notes                    |
 | `src/fixtures`   | Invented data                                          |
 | `src/docs`       | Storybook foundation pages                             |
 | `e2e`            | Playwright tests                                       |

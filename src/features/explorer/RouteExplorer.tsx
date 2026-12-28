@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
+import { Download, MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
 import { PlacePanel } from "@/components/domain/PlacePanel";
 import { RouteList } from "@/components/domain/RouteList";
@@ -9,12 +9,14 @@ import { RoutePanel } from "@/components/domain/RoutePanel";
 import { SyncStatus, type SyncStatusProps } from "@/components/domain/SyncStatus";
 import { AppShell } from "@/components/layout/AppShell";
 import { RouteMap } from "@/components/map/RouteMap";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
 import { matchesThrough } from "@/domain/passesThrough";
 import { TAGS, type Activity, type Place, type Route } from "@/domain/types";
+import { useRouteDetails, type SaveDetails } from "./useRouteDetails";
 
 export interface RouteExplorerProps {
   routes: readonly Route[];
@@ -23,15 +25,23 @@ export interface RouteExplorerProps {
   sample?: boolean;
   lastSync: SyncStatusProps["lastSync"];
   onSync: SyncStatusProps["onSync"];
+  canSaveDetails: boolean;
+  /** Says that favourites, names and notes could not be read. */
+  detailsDamaged?: boolean;
+  onSaveDetails: SaveDetails;
 }
 
 export function RouteExplorer({
-  routes,
+  routes: loadedRoutes,
   activities,
   sample,
   lastSync,
   onSync,
+  canSaveDetails,
+  detailsDamaged,
+  onSaveDetails,
 }: RouteExplorerProps) {
+  const { routes, save } = useRouteDetails(loadedRoutes, onSaveDetails);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // A clicked spot that several routes share. `selectedId` is then the one on top.
@@ -60,6 +70,10 @@ export function RouteExplorer({
   );
   // Undefined when filters hide the selected route, which shows the list again.
   const selected = matches.find((match) => match.route.id === selectedId);
+  const hasDetails = routes.some(
+    ({ details }) =>
+      details && (details.favourite || details.hidden || details.name || details.note),
+  );
   const activityCount = matches.reduce((sum, match) => sum + match.activities.length, 0);
 
   const here = useMemo(
@@ -123,6 +137,12 @@ export function RouteExplorer({
                   These routes are invented. Sync with Garmin to see your own.
                 </p>
               )}
+              {detailsDamaged && (
+                <p className="rounded-md bg-surface-sunken p-3 text-sm text-danger">
+                  Your favourites, names and notes could not be read, so they can&apos;t
+                  be shown or changed. The README explains how to restore a backup.
+                </p>
+              )}
               <FilterBar
                 value={filters}
                 onValueChange={setFilters}
@@ -142,15 +162,33 @@ export function RouteExplorer({
                   onHover={hoverActivity}
                 />
               ) : selected && !place ? (
-                <RoutePanel match={selected} onBack={goBack} />
-              ) : (
-                <RouteList
-                  matches={matches}
-                  onSelect={select}
-                  onHover={setHoveredId}
-                  hoveredId={hoveredId}
-                  autoFocusId={returnFocusTo}
+                <RoutePanel
+                  match={selected}
+                  onBack={goBack}
+                  onSaveDetails={
+                    canSaveDetails
+                      ? (changes) => save(selected.route, changes)
+                      : undefined
+                  }
                 />
+              ) : (
+                <>
+                  <RouteList
+                    matches={matches}
+                    onSelect={select}
+                    onHover={setHoveredId}
+                    hoveredId={hoveredId}
+                    autoFocusId={returnFocusTo}
+                  />
+                  {hasDetails && (
+                    <Button asChild variant="ghost" size="sm" className="self-start">
+                      <a href="/route-details" download>
+                        <Download aria-hidden className="size-4" />
+                        Download favourites and notes
+                      </a>
+                    </Button>
+                  )}
+                </>
               )}
             </>
           )}

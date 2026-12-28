@@ -74,3 +74,25 @@ function merge(entries: readonly RouteDetails[]): RouteDetails {
     hidden: entries.every(({ hidden }) => hidden),
   };
 }
+
+export const NAME_LENGTH = 80;
+/** Long enough to hold two notes that were joined. */
+export const NOTE_LENGTH = 1000;
+
+/** Keeps only known fields. Null if any has the wrong type or is too long. */
+export function readChanges(input: unknown): Partial<RouteDetails> | null {
+  if (typeof input !== "object" || input === null) return null;
+  const { favourite, hidden, name, note } = input as Record<string, unknown>;
+  const isFlag = (value: unknown) => value === undefined || typeof value === "boolean";
+  const isText = (value: unknown, longest: number) =>
+    value === undefined || (typeof value === "string" && value.length <= longest);
+  const valid =
+    isFlag(favourite) &&
+    isFlag(hidden) &&
+    isText(name, NAME_LENGTH) &&
+    isText(note, NOTE_LENGTH);
+  if (!valid) return null;
+  return Object.fromEntries(
+    Object.entries({ favourite, hidden, name, note }).filter(([, v]) => v !== undefined),
+  );
+}

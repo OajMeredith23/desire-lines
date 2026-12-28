@@ -8,16 +8,19 @@ import { formatDistance, formatDuration } from "@/domain/format";
 import type { Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { ActivityList } from "../ActivityList";
+import { RouteDetailsEditor, type RouteDetailsEditorProps } from "../RouteDetailsEditor";
 import { Stat } from "../Stat";
 
 export interface RoutePanelProps {
   match: RouteMatch;
   onBack: () => void;
+  /** Leave out when details cannot be changed, as for sample routes. */
+  onSaveDetails?: RouteDetailsEditorProps["onSave"];
   units?: Units;
 }
 
 /** Details of the selected route. Takes focus when the route changes. */
-export function RoutePanel({ match, onBack, units }: RoutePanelProps) {
+export function RoutePanel({ match, onBack, onSaveDetails, units }: RoutePanelProps) {
   const { route, activities } = match;
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -39,7 +42,7 @@ export function RoutePanel({ match, onBack, units }: RoutePanelProps) {
           id="route-heading"
           ref={heading}
           tabIndex={-1}
-          className="text-xl font-semibold outline-none"
+          className="text-xl font-semibold break-words outline-none"
         >
           {route.name}
         </h2>
@@ -47,6 +50,9 @@ export function RoutePanel({ match, onBack, units }: RoutePanelProps) {
           Last on {formatDay(activities[0].startedAt.slice(0, 10))}
         </p>
       </div>
+      {onSaveDetails && (
+        <RouteDetailsEditor key={route.id} route={route} onSave={onSaveDetails} />
+      )}
       <dl className="grid grid-cols-3 gap-2">
         <Stat label="Times" value={String(activities.length)} />
         <Stat label="Total distance" value={formatDistance(totalDistance, units)} />

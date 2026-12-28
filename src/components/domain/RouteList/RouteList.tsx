@@ -1,6 +1,6 @@
 "use client";
 
-import { Route as RouteIcon } from "lucide-react";
+import { Route as RouteIcon, Star } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { RouteMatch } from "@/domain/filterRoutes";
 import { formatDistance } from "@/domain/format";
@@ -60,6 +60,12 @@ export function RouteList({
                 {count(activities.length, "activity", "activities")}
               </span>
             </span>
+            {route.details?.favourite && (
+              <span className="text-accent">
+                <Star aria-hidden className="size-4 fill-current" />
+                <span className="sr-only">Favourite</span>
+              </span>
+            )}
             <span className="text-sm tabular-nums">
               {formatDistance(activities[0].distance, units)}
             </span>
