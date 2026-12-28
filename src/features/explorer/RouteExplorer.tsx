@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ForgetDevices } from "@/features/access/ForgetDevices";
-import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
+import { filterRoutes, NO_FILTERS, type RouteMatch } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
 import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
 import { ReviewRoutes } from "./ReviewRoutes";
@@ -121,13 +121,13 @@ export function RouteExplorer({
     () => (place ? matchesThrough(place, matches, activities) : []),
     [place, matches, activities],
   );
-  const activitiesHere = useMemo(
-    () =>
-      here
-        .flatMap((match) => match.activities)
-        .sort((a, b) => b.startedAt.localeCompare(a.startedAt)),
-    [here],
+  // The clicked route stays in front of the others. Undefined when filters hide it.
+  const clickedHere = here.find((match) => match.route.id === selectedId);
+  const othersHere = useMemo(
+    () => here.filter((match) => match.route.id !== selectedId),
+    [here, selectedId],
   );
+  const countHere = here.reduce((sum, match) => sum + match.activities.length, 0);
   const throughHere = here.find((match) =>
     match.activities.some((activity) => activity.id === opened),
   );
@@ -135,10 +135,11 @@ export function RouteExplorer({
     ? matches.find((match) => match.route.id === throughHere?.route.id)
     : selected;
   const openRouteId = openRoute?.route.id;
-  const highlighted = useMemo(() => {
-    if (openRouteId) return [openRouteId];
-    return here.map((match) => match.route.id);
-  }, [here, openRouteId]);
+  const frontId = openRouteId ?? clickedHere?.route.id;
+  const [highlighted, behind] = useMemo(() => {
+    const others = openRouteId ? [] : othersHere.map((match) => match.route.id);
+    return frontId ? [[frontId], others] : [others, []];
+  }, [frontId, openRouteId, othersHere]);
 
   function selectOnMap(id: string | null, clicked: Place) {
     select(id);
@@ -302,7 +303,7 @@ export function RouteExplorer({
                     openedFrom
                       ? SCREEN_NAMES[openedFrom.screen]
                       : place
-                        ? `${count(activitiesHere.length, "activity", "activities")} through here`
+                        ? `${count(countHere, "activity", "activities")} through here`
                         : undefined
                   }
                   onSaveDetails={
@@ -314,7 +315,8 @@ export function RouteExplorer({
               ) : here.length > 0 ? (
                 <PlacePanel
                   key={place?.centre.join()}
-                  activities={activitiesHere}
+                  clicked={newestFirst(clickedHere ? [clickedHere] : [])}
+                  others={newestFirst(othersHere)}
                   routeCount={here.length}
                   onBack={goBack}
                   onHover={hoverActivity}
@@ -352,6 +354,7 @@ export function RouteExplorer({
         routes={visibleRoutes}
         activities={visibleActivities}
         selectedIds={highlighted}
+        behindIds={behind}
         place={here.length > 0 ? place : null}
         spot={spot}
         hoveredId={hoveredId}
@@ -360,4 +363,10 @@ export function RouteExplorer({
       />
     </AppShell>
   );
+}
+
+function newestFirst(matches: readonly RouteMatch[]) {
+  return matches
+    .flatMap((match) => match.activities)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
