@@ -3,15 +3,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { SPORTS, type Place, type Route } from "@/domain/types";
+import { SPORTS, type Activity, type Place, type Route } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/lib/theme";
 import { BASEMAP, BLANK_STYLE, MAP_WORKER_URL } from "../mapConfig";
 import { MapControls } from "../MapControls";
 import { MapLegend } from "../MapLegend";
 import {
-  baseLayerId,
-  basePaint,
+  ACTIVITIES_ID,
   boundsOf,
   HIT_LAYER,
   HIT_RADIUS,
@@ -24,7 +23,11 @@ import {
   routeLayers,
   SELECTED_LAYERS,
   SOURCE_ID,
+  STRANDS,
+  strandLayerId,
+  strandPaint,
   toFeatures,
+  toStrands,
   type ColorBy,
 } from "../routeLayers";
 
@@ -38,6 +41,8 @@ const NONE: readonly string[] = [];
 
 export interface RouteMapProps {
   routes: readonly Route[];
+  /** Each is drawn as a faint line, so colour builds up where many overlap. */
+  activities: readonly Activity[];
   /** The map moves to a single selected route, unless there is also a `place`. */
   selectedIds?: readonly string[];
   /** Marks a clicked spot. The map stays where it is. */
@@ -60,6 +65,7 @@ export interface RouteMapProps {
  */
 export function RouteMap({
   routes,
+  activities,
   selectedIds = NONE,
   place = null,
   hoveredId = null,
@@ -87,6 +93,10 @@ export function RouteMap({
 
   const addRoutes = useEffectEvent((map: MapLibreMap) => {
     map.addSource(SOURCE_ID, { type: "geojson", data: toFeatures(routes) });
+    map.addSource(ACTIVITIES_ID, {
+      type: "geojson",
+      data: toStrands(routes, activities),
+    });
     for (const layer of routeLayers({
       colorBy,
       selectedIds,
@@ -183,7 +193,10 @@ export function RouteMap({
   useEffect(() => {
     if (!styleVersion) return;
     mapRef.current?.getSource<GeoJSONSource>(SOURCE_ID)?.setData(toFeatures(routes));
-  }, [routes, styleVersion]);
+    mapRef.current
+      ?.getSource<GeoJSONSource>(ACTIVITIES_ID)
+      ?.setData(toStrands(routes, activities));
+  }, [routes, activities, styleVersion]);
 
   const onlySelected = !place && selectedIds.length === 1 ? selectedIds[0] : null;
   useEffect(() => {
@@ -200,10 +213,14 @@ export function RouteMap({
 
   const paintSelection = useEffectEvent((map: MapLibreMap) => {
     for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedIds));
+    const fade = selectedIds.length > 0;
     for (const sport of SPORTS) {
-      const paint = basePaint(sport, colorBy, selectedIds.length > 0, readToken);
-      map.setPaintProperty(baseLayerId(sport), "line-color", paint["line-color"]);
-      map.setPaintProperty(baseLayerId(sport), "line-opacity", paint["line-opacity"]);
+      for (const strand of STRANDS) {
+        const layer = strandLayerId(sport, strand);
+        const paint = strandPaint(strand, sport, colorBy, fade, readToken);
+        map.setPaintProperty(layer, "line-color", paint["line-color"]);
+        map.setPaintProperty(layer, "line-opacity", paint["line-opacity"]);
+      }
     }
   });
   useEffect(() => {

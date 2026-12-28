@@ -1,8 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import { useState } from "react";
-import { fixtureRoutes } from "@/fixtures/routes";
+import type { Position } from "@/domain/types";
+import { fixtureActivities, fixtureRoutes } from "@/fixtures/routes";
 import { RouteMap } from "./RouteMap";
+
+const REPEATS = [1, 3, 10, 30, 60];
+const rowPath = (row: number): Position[] => [
+  [-3.3, 56 - row * 0.02],
+  [-3.1, 56 - row * 0.02],
+];
 
 const meta = {
   title: "Map/RouteMap",
@@ -15,7 +22,12 @@ const meta = {
       </div>
     ),
   ],
-  args: { routes: fixtureRoutes, onSelect: fn(), onHover: fn() },
+  args: {
+    routes: fixtureRoutes,
+    activities: fixtureActivities,
+    onSelect: fn(),
+    onHover: fn(),
+  },
 } satisfies Meta<typeof RouteMap>;
 
 export default meta;
@@ -37,7 +49,27 @@ export const Hovered: Story = { args: { hoveredId: "coast-century" } };
 export const PlaceHovered: Story = {
   args: { ...Place.args, hoveredId: "long-run" },
 };
-export const Empty: Story = { args: { routes: [] } };
+/** The same road travelled 1, 3, 10, 30 and 60 times, from top to bottom. */
+export const Repeated: Story = {
+  args: {
+    colorBy: "sport",
+    routes: REPEATS.map((times, row) => ({
+      id: `row-${row}`,
+      name: `${times} times`,
+      sport: "ride",
+      geometry: rowPath(row),
+      activityIds: Array.from({ length: times }, (_, i) => `row-${row}-${i}`),
+    })),
+    activities: REPEATS.flatMap((times, row) =>
+      Array.from({ length: times }, (_, i) => ({
+        ...fixtureActivities[0],
+        id: `row-${row}-${i}`,
+        geometry: rowPath(row),
+      })),
+    ),
+  },
+};
+export const Empty: Story = { args: { routes: [], activities: [] } };
 /** Click the line to select it, or the background to clear the selection. */
 export const Interactive: Story = {
   args: {
@@ -46,7 +78,17 @@ export const Interactive: Story = {
         id: "straight",
         name: "Straight line",
         sport: "ride",
-        activityIds: [],
+        activityIds: ["straight-1"],
+        geometry: [
+          [-3.3, 55.9],
+          [-3.1, 56],
+        ],
+      },
+    ],
+    activities: [
+      {
+        ...fixtureActivities[0],
+        id: "straight-1",
         geometry: [
           [-3.3, 55.9],
           [-3.1, 56],

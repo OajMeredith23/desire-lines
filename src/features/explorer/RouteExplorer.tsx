@@ -45,6 +45,10 @@ export function RouteExplorer({
     [routes, activities, filters],
   );
   const visibleRoutes = useMemo(() => matches.map((match) => match.route), [matches]);
+  const visibleActivities = useMemo(() => {
+    const shown = new Set(matches.flatMap((match) => match.activities.map((a) => a.id)));
+    return activities.filter((activity) => shown.has(activity.id));
+  }, [matches, activities]);
   const longest = useMemo(
     () => activities.reduce((max, activity) => Math.max(max, activity.distance), 0),
     [activities],
@@ -157,6 +161,7 @@ export function RouteExplorer({
         // Starts again at the right place when real routes replace the sample.
         key={sample ? "sample" : activities.length > 0 ? "own" : "empty"}
         routes={visibleRoutes}
+        activities={visibleActivities}
         selectedIds={highlighted}
         place={here.length > 0 ? place : null}
         hoveredId={hoveredId}

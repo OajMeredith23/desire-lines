@@ -6,13 +6,17 @@ import type {
 import type { FeatureCollection, LineString, Point } from "geojson";
 import {
   SPORTS,
+  type Activity,
   type Place,
   type Position,
   type Route,
   type Sport,
 } from "@/domain/types";
 
+/** One line for each route, to mark the hovered and selected ones. */
 export const SOURCE_ID = "routes";
+/** The path of every activity. */
+export const ACTIVITIES_ID = "activities";
 export const HIT_LAYER = "routes-hit";
 /** How far from a line, in pixels, a click still counts. */
 export const HIT_RADIUS = 9;
@@ -40,6 +44,28 @@ export function toFeatures(routes: readonly Route[]): FeatureCollection<LineStri
       properties: { id, sport },
       geometry: { type: "LineString", coordinates: geometry },
     })),
+  };
+}
+
+/** The path of each activity, carrying the id of the route it belongs to. */
+export function toStrands(
+  routes: readonly Route[],
+  activities: readonly Activity[],
+): FeatureCollection<LineString> {
+  const routeOf = new Map(
+    routes.flatMap(({ id, activityIds }) => activityIds.map((a) => [a, id] as const)),
+  );
+  return {
+    type: "FeatureCollection",
+    features: activities.flatMap(({ id, sport, geometry }) => {
+      const route = routeOf.get(id);
+      if (!route) return [];
+      return {
+        type: "Feature" as const,
+        properties: { id: route, sport },
+        geometry: { type: "LineString" as const, coordinates: geometry },
+      };
+    }),
   };
 }
 
@@ -100,16 +126,35 @@ export function idFilter(ids: readonly string[]): ExpressionSpecification {
   return ["in", ["get", "id"], ["literal", [...ids]]];
 }
 
-/** Colour and opacity of ordinary routes. They fade while another is selected. */
-export function basePaint(
+/**
+ * Every activity is drawn as its own see-through line, so roads travelled often build
+ * up colour while the lines stay the same width. Two layers do this. The first makes a
+ * single activity visible, but is solid after about ten. The second is so faint that
+ * its brighter colour goes on building up to about sixty.
+ */
+export const STRANDS = [
+  { suffix: "", tokenSuffix: "", opacity: 0.3 },
+  { suffix: "-often", tokenSuffix: "-often", opacity: 0.06 },
+] as const;
+export type Strand = (typeof STRANDS)[number];
+
+/** Colour and opacity of one activity. All fade while a route is selected. */
+export function strandPaint(
+  strand: Strand,
   sport: Sport,
   colorBy: ColorBy,
   hasSelection: boolean,
   token: TokenReader,
 ) {
-  if (hasSelection) return { "line-color": token("--route-dimmed"), "line-opacity": 0.4 };
+  if (hasSelection) {
+    const opacity = strand.suffix ? 0 : 0.15;
+    return { "line-color": token("--route-dimmed"), "line-opacity": opacity };
+  }
   const color = colorBy === "sport" ? `--sport-${sport}` : "--route";
-  return { "line-color": token(color), "line-opacity": 0.8 };
+  return {
+    "line-color": token(`${color}${strand.tokenSuffix}`),
+    "line-opacity": strand.opacity,
+  };
 }
 
 /** One point at the clicked place, or none. */
@@ -143,7 +188,8 @@ export function placeLayer(token: TokenReader): CircleLayerSpecification {
   };
 }
 
-export const baseLayerId = (sport: Sport) => `routes-${sport}`;
+export const strandLayerId = (sport: Sport, strand: Strand) =>
+  `activities-${sport}${strand.suffix}`;
 
 /** Every route layer, bottom to top. */
 export function routeLayers(options: {
@@ -157,23 +203,31 @@ export function routeLayers(options: {
     id: string,
     filter: ExpressionSpecification | undefined,
     paint: LineLayerSpecification["paint"],
+    source = SOURCE_ID,
   ): LineLayerSpecification => ({
     id,
     type: "line",
-    source: SOURCE_ID,
+    source,
     layout: { "line-join": "round", "line-cap": "butt" },
     paint,
     ...(filter && { filter }),
   });
 
   return [
-    ...SPORTS.map((sport) => {
+    ...SPORTS.flatMap((sport) => {
       const dashes = colorBy === "sport" ? SPORT_DASHES[sport] : undefined;
-      return line(baseLayerId(sport), ["==", ["get", "sport"], sport], {
-        "line-width": 3,
-        ...basePaint(sport, colorBy, selectedIds.length > 0, token),
-        ...(dashes && { "line-dasharray": dashes }),
-      });
+      return STRANDS.map((strand) =>
+        line(
+          strandLayerId(sport, strand),
+          ["==", ["get", "sport"], sport],
+          {
+            "line-width": 3,
+            ...strandPaint(strand, sport, colorBy, selectedIds.length > 0, token),
+            ...(dashes && { "line-dasharray": dashes }),
+          },
+          ACTIVITIES_ID,
+        ),
+      );
     }),
     line(SELECTED_LAYERS[0], idFilter(selectedIds), {
       "line-width": 9,
@@ -189,6 +243,11 @@ export function routeLayers(options: {
       "line-color": token("--route-hover"),
     }),
     // Invisible and wide, so thin lines are easy to hit.
-    line(HIT_LAYER, undefined, { "line-width": 2 * HIT_RADIUS, "line-opacity": 0 }),
+    line(
+      HIT_LAYER,
+      undefined,
+      { "line-width": 2 * HIT_RADIUS, "line-opacity": 0 },
+      ACTIVITIES_ID,
+    ),
   ];
 }

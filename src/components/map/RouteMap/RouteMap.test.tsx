@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { fixtureRoutes } from "@/fixtures/routes";
+import { fixtureActivities, fixtureRoutes } from "@/fixtures/routes";
 import { idFilter } from "../routeLayers";
 import { BLANK_STYLE } from "../mapConfig";
 import { RouteMap } from "./RouteMap";
@@ -35,7 +35,9 @@ jest.mock(
 beforeEach(() => jest.clearAllMocks());
 
 async function renderMap(props = {}) {
-  const view = render(<RouteMap routes={fixtureRoutes} {...props} />);
+  const view = render(
+    <RouteMap routes={fixtureRoutes} activities={fixtureActivities} {...props} />,
+  );
   await waitFor(() => expect(handlers["style.load"]).toBeDefined());
   return view;
 }
@@ -44,10 +46,12 @@ test("draws the routes once the style loads, then updates when they change", asy
   const { rerender } = await renderMap();
   act(() => handlers["style.load"]());
   expect(mockMap.addSource).toHaveBeenCalledWith("routes", expect.anything());
-  rerender(<RouteMap routes={fixtureRoutes.slice(0, 1)} />);
-  expect(source.setData).toHaveBeenLastCalledWith(
-    expect.objectContaining({ features: [expect.anything()] }),
+  rerender(
+    <RouteMap routes={fixtureRoutes.slice(0, 1)} activities={fixtureActivities} />,
   );
+  const drawn = source.setData.mock.calls.map(([data]) => data.features.length);
+  // The one route, then each of its activities.
+  expect(drawn.slice(-2)).toEqual([1, fixtureRoutes[0].activityIds.length]);
 });
 
 const click = (metresToEdge: number) => ({
@@ -77,9 +81,22 @@ test("moves to a selected route, but stays put for a clicked place", async () =>
   mockMap.fitBounds.mockClear();
   const place = { centre: [-3.2, 55.9] as [number, number], radius: 25 };
   const selectedIds = ["seat-run"];
-  rerender(<RouteMap routes={fixtureRoutes} selectedIds={selectedIds} place={place} />);
+  rerender(
+    <RouteMap
+      routes={fixtureRoutes}
+      activities={fixtureActivities}
+      selectedIds={selectedIds}
+      place={place}
+    />,
+  );
   expect(mockMap.fitBounds).not.toHaveBeenCalled();
-  rerender(<RouteMap routes={fixtureRoutes} selectedIds={selectedIds} />);
+  rerender(
+    <RouteMap
+      routes={fixtureRoutes}
+      activities={fixtureActivities}
+      selectedIds={selectedIds}
+    />,
+  );
   expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
 });
 
@@ -89,10 +106,22 @@ test("hovering picks out one of several selected routes, but not the only one", 
   const hovered = () =>
     mockMap.setFilter.mock.calls.findLast(([layer]) => layer === "routes-hover")?.[1];
   const both = ["seat-run", "long-run"];
-  rerender(<RouteMap routes={fixtureRoutes} selectedIds={both} hoveredId="seat-run" />);
+  rerender(
+    <RouteMap
+      routes={fixtureRoutes}
+      activities={fixtureActivities}
+      selectedIds={both}
+      hoveredId="seat-run"
+    />,
+  );
   expect(hovered()).toEqual(idFilter(["seat-run"]));
   rerender(
-    <RouteMap routes={fixtureRoutes} selectedIds={["seat-run"]} hoveredId="seat-run" />,
+    <RouteMap
+      routes={fixtureRoutes}
+      activities={fixtureActivities}
+      selectedIds={["seat-run"]}
+      hoveredId="seat-run"
+    />,
   );
   expect(hovered()).toEqual(idFilter([]));
 });
