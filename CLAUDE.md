@@ -16,8 +16,12 @@ Commands and folder layout are in README.md. Component rules are in
   not pass it through `Date`.
 - Fixtures are invented. Never commit real GPS traces, tokens or Strava responses.
 - Links to Strava must read "View on Strava".
+- Call `isAllowed()` first in every page, Route Handler and Server Action. Hiding something on
+  screen does not protect it.
 - `.data/` holds real recordings of where the user goes. Do not read, print or commit it.
   Use `src/garmin/testFiles.ts` to make invented files instead.
 - Set `DESIRE_LINES_DATA` to a test folder whenever you start the app yourself, so that it does
   not load `.data/`. Set `GARMIN_API_KEY=invented` and `GARMIN_API_URL=http://localhost:3110`
-  too: Next reads the real key from `.env.local`, and pressing Sync would use it. `next dev` and `next start` must keep `--hostname localhost`.
+  too: Next reads the real key from `.env.local`, and pressing Sync would use it. Set
+  `DESIRE_LINES_LOCAL_ONLY=1` and `DESIRE_LINES_PASSCODE=` as well, or it asks for the real
+  passcode. `next dev` and `next start` must keep `--hostname localhost`.

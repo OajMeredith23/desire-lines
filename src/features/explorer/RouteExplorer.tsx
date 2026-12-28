@@ -12,6 +12,7 @@ import { RouteMap } from "@/components/map/RouteMap";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ForgetDevices } from "@/features/access/ForgetDevices";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
 import { DEFAULT_CHOICE, readChoice, saveChoice } from "./rideChoice";
@@ -39,6 +40,8 @@ export interface RouteExplorerProps {
   /** Says that favourites, names and notes could not be read. */
   detailsDamaged?: boolean;
   onSaveDetails: SaveDetails;
+  /** Leave out when the app does not ask for a passcode. */
+  onForgetDevices?: () => Promise<void>;
 }
 
 /** Also stands for the button that opens it, where a route's id is expected. */
@@ -57,6 +60,7 @@ export function RouteExplorer({
   canSaveDetails,
   detailsDamaged,
   onSaveDetails,
+  onForgetDevices,
 }: RouteExplorerProps) {
   const { routes, save } = useRouteDetails(loadedRoutes, onSaveDetails);
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -334,6 +338,7 @@ export function RouteExplorer({
                       </a>
                     </Button>
                   )}
+                  {onForgetDevices && <ForgetDevices onForget={onForgetDevices} />}
                 </>
               )}
             </>
