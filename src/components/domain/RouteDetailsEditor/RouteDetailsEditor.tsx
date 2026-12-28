@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { NAME_LENGTH, NO_DETAILS, NOTE_LENGTH } from "@/domain/routeDetails";
 import type { Route, RouteDetails } from "@/domain/types";
 import { cn } from "@/lib/cn";
+import { SurfacePicker } from "../SurfacePicker";
 
 export interface RouteDetailsEditorProps {
   route: Route;
@@ -17,7 +18,7 @@ export interface RouteDetailsEditorProps {
   onSave: (changes: Partial<RouteDetails>) => Promise<string | undefined>;
 }
 
-/** Marks a route as a favourite, names it, adds a note or keeps it out of ideas. */
+/** Marks a route as a favourite, names it, adds a note, says if it is road or gravel or keeps it out of ideas. */
 export function RouteDetailsEditor({ route, onSave }: RouteDetailsEditorProps) {
   const details = route.details ?? NO_DETAILS;
   const [editing, setEditing] = useState(false);
@@ -112,6 +113,10 @@ export function RouteDetailsEditor({ route, onSave }: RouteDetailsEditorProps) {
           </form>
         </Dialog>
       </div>
+      <SurfacePicker
+        value={details.surface}
+        onValueChange={(surface) => save({ surface })}
+      />
       <Checkbox
         label="Don't suggest this route"
         checked={details.hidden}

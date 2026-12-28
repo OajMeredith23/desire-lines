@@ -39,6 +39,9 @@ export interface Activity extends ActivitySummary {
   geometry: Position[];
 }
 
+export const SURFACES = ["road", "gravel"] as const;
+export type Surface = (typeof SURFACES)[number];
+
 /** What the user has said about a route. */
 export interface RouteDetails {
   favourite: boolean;
@@ -47,6 +50,8 @@ export interface RouteDetails {
   note: string;
   /** Never suggested as a ride idea. Still on the map. */
   hidden: boolean;
+  /** Null until the user says. */
+  surface: Surface | null;
 }
 
 /** A path on the map, shared by every activity that followed much the same way. */

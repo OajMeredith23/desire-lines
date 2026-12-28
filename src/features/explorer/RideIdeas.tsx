@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { ArrowLeft, Route as RouteIcon } from "lucide-react";
 import { IdeaCard } from "@/components/domain/IdeaCard";
 import { RideGoalPicker } from "@/components/domain/RideGoalPicker";
+import { SurfacePicker } from "@/components/domain/SurfacePicker";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -39,14 +40,15 @@ export function RideIdeas({
   onClose,
   autoFocusId,
 }: RideIdeasProps) {
-  const { goal, furtherAway } = choice;
+  const { goal, furtherAway, surface } = choice;
   const { pages, matching } = useMemo(
-    () => suggestRoutes(routes, activities, goal, furtherAway),
-    [routes, activities, goal, furtherAway],
+    () => suggestRoutes(routes, activities, goal, { furtherAway, surface }),
+    [routes, activities, goal, furtherAway, surface],
   );
   // There can be fewer than before, if a route was opened and then hidden.
   const shown = Math.min(page, Math.max(0, pages.length - 1));
   const ideas = pages[shown] ?? [];
+  const kind = surface ? `${surface} route` : "route";
   const isLast = shown >= pages.length - 1;
 
   const heading = useRef<HTMLHeadingElement>(null);
@@ -76,6 +78,11 @@ export function RideIdeas({
           value={goal}
           onValueChange={(next) => onChoiceChange({ ...choice, goal: next })}
         />
+        <SurfacePicker
+          withAny
+          value={surface}
+          onValueChange={(next) => onChoiceChange({ ...choice, surface: next })}
+        />
         <Checkbox
           label="Include routes that start further away"
           checked={furtherAway}
@@ -95,8 +102,8 @@ export function RideIdeas({
           </h3>
           <p role="status" className="text-sm text-text-muted">
             {matching > 0
-              ? `${count(matching, "route matches", "routes match")}.`
-              : ideas.length > 0 && "No routes match, so here are the nearest."}
+              ? `${count(matching, `${kind} matches`, `${kind}s match`)}.`
+              : ideas.length > 0 && `No ${kind}s match, so here are the nearest.`}
             {pages.length > 1 && ` Page ${shown + 1} of ${pages.length}.`}
           </p>
         </div>
@@ -117,7 +124,7 @@ export function RideIdeas({
             <div className="flex flex-wrap items-center gap-3">
               {isLast && (
                 <p className="text-sm text-text-muted">
-                  There are no more routes for {formatGoal(goal)}.
+                  There are no more {kind}s for {formatGoal(goal)}.
                 </p>
               )}
               {pages.length > 1 && (
@@ -130,8 +137,12 @@ export function RideIdeas({
         ) : (
           <EmptyState
             icon={<RouteIcon />}
-            title="No routes to suggest"
-            description="Every route is marked “Don't suggest this route”. Open one on the map to change that."
+            title={`No ${kind}s to suggest`}
+            description={
+              surface
+                ? `Choose “Any” or further away, or open a route on the map to mark it as ${surface}.`
+                : "Every route is marked “Don't suggest this route”. Open one on the map to change that."
+            }
           />
         )}
       </section>

@@ -57,8 +57,35 @@ test("details are saved, survive a reload and can be downloaded", async ({ page 
       name: "Reservoir loop",
       note: "Café at halfway",
       hidden: false,
+      surface: null,
     },
   ]);
+});
+
+test("a route marked as gravel is the only gravel idea", async ({ page }) => {
+  await page.getByRole("button", { name: /Invented loop again/ }).click();
+  const gravel = page.getByRole("button", { name: "Gravel", exact: true });
+  await expect(page.getByRole("button", { name: "Road", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await gravel.press("Enter");
+  await expect(gravel).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => readFile(FILE, "utf8").catch(() => "")).toContain("gravel");
+  await page.screenshot({ path: test.info().outputPath("route.png") });
+
+  await open(page);
+  await page.getByRole("button", { name: "Where shall I ride?" }).click();
+  await page.getByRole("checkbox", { name: /further away/ }).click();
+  await gravel.click();
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Invented loop again");
+  await expect(cards).toContainText("Gravel");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("gravel.png") });
+  await page.getByRole("button", { name: "Road", exact: true }).click();
+  await expect(page.getByText("No road routes to suggest")).toBeVisible();
 });
 
 test("a damaged file is left alone, and the map still works", async ({ page }) => {

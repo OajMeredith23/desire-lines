@@ -33,13 +33,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const FavouriteWithNote: Story = {
+export const FavouriteGravelWithNote: Story = {
   args: {
     idea: {
       ...idea,
       route: withDetails(route, {
         ...NO_DETAILS,
         favourite: true,
+        surface: "gravel",
         note: "Best clockwise. Café in the village shuts at three.",
       }),
     },

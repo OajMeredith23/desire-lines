@@ -10,6 +10,7 @@ const idea: Suggestion = {
   route: withDetails(fixtureRoutes[0], {
     ...NO_DETAILS,
     favourite: true,
+    surface: "gravel",
     name: "Canal and back roads",
     note: "Great café at halfway",
   }),
@@ -23,7 +24,15 @@ const idea: Suggestion = {
 test("shows what helps to choose, and opens the route", async () => {
   const onOpen = jest.fn();
   render(<IdeaCard idea={idea} goal={DEFAULT_GOAL} onOpen={onOpen} />);
-  for (const text of ["Favourite", "42.0 km", "2h 1m", "310 m", "22 Sept 2025", "6"]) {
+  for (const text of [
+    "Favourite",
+    "Gravel",
+    "42.0 km",
+    "2h 1m",
+    "310 m",
+    "22 Sept 2025",
+    "6",
+  ]) {
     expect(screen.getByText(text)).toBeInTheDocument();
   }
   expect(screen.getByText("Great café at halfway")).toBeInTheDocument();

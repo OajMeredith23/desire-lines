@@ -30,14 +30,16 @@ The key is for your own data and expires after a year at most.
 ## Where shall I ride?
 
 Choose a riding time or a distance to see three routes you have ridden before. Favourites
-come first, then the rest, each with the one ridden longest ago first. Only routes that start
-within 5 km of where most of your rides begin are offered, unless you include those further
-away. The rules are in `src/domain/suggestRoutes.ts`.
+come first, then the rest, each with the one ridden longest ago first. You can ask for only
+the routes you have marked as road, or as gravel. Only routes that start within 5 km of
+where most of your rides begin are offered, unless you include those further away. The rules
+are in `src/domain/suggestRoutes.ts`.
 
 ## Favourites, names and notes
 
-A route's page lets you mark it as a favourite, give it a name and note, or keep it out of
-ride ideas. These are saved in `.data/route-details.json`. Imports never change them.
+A route's page lets you mark it as a favourite, give it a name and note, mark it as road or
+gravel, or keep it out of ride ideas. These are saved in `.data/route-details.json`. Imports
+never change them.
 
 A copy is kept in `.data/backups` for each of the last 30 days with a change. For a copy
 somewhere else, use **Download favourites and notes** below the route list. To restore one,

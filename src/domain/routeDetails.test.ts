@@ -69,6 +69,17 @@ test("a route that splits keeps its details on the part with the oldest ride", (
   expect(newer.details?.favourite).toBe(false);
 });
 
+test("a surface is kept when its route joins another, and is unmarked until chosen", () => {
+  const apart = [route("a"), route("b")];
+  const saved = changeDetails(apart, [], apart[0], { surface: "gravel" });
+  const [a, b] = attachDetails(apart, saved);
+  expect([a.details?.surface, b.details?.surface]).toEqual(["gravel", null]);
+  const both = changeDetails(apart, saved, apart[1], { favourite: true });
+  const [together] = attachDetails([route("b", "a")], both);
+  expect(together.details).toMatchObject({ surface: "gravel", favourite: true });
+  expect(changeDetails(apart, saved, apart[0], { surface: null })).toEqual([]);
+});
+
 test("keeps details whose rides are missing, in case they come back", () => {
   const gone = { ...NO_DETAILS, rideIds: ["gone"], note: "Keep me" };
   const routes = [route("a")];
@@ -77,7 +88,15 @@ test("keeps details whose rides are missing, in case they come back", () => {
 
 test("accepts only known details of the right type and length", () => {
   expect(readChanges({ name: "Mine", rideIds: ["x"] })).toEqual({ name: "Mine" });
-  for (const bad of [null, "text", { favourite: "yes" }, { name: "x".repeat(81) }]) {
+  expect(readChanges({ surface: "gravel" })).toEqual({ surface: "gravel" });
+  expect(readChanges({ surface: null })).toEqual({ surface: null });
+  for (const bad of [
+    null,
+    "text",
+    { favourite: "yes" },
+    { surface: "mud" },
+    { name: "x".repeat(81) },
+  ]) {
     expect(readChanges(bad)).toBeNull();
   }
 });

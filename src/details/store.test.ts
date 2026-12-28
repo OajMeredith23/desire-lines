@@ -23,6 +23,17 @@ test("starts empty, then keeps what is saved in a private file", async () => {
   expect((await stat(join(folder, "route-details.json"))).mode & 0o777).toBe(0o600);
 });
 
+test("a file from before routes had a surface is still read", async () => {
+  const { surface, ...old } = entry("a");
+  expect(surface).toBeNull();
+  const save = (routes: object[]) =>
+    writeFile(join(folder, "route-details.json"), JSON.stringify({ version: 1, routes }));
+  await save([old]);
+  expect(await createDetailsStore(folder).read()).toEqual([{ ...old, surface }]);
+  await save([{ ...old, surface: "mud" }]);
+  await expect(createDetailsStore(folder).read()).rejects.toThrow();
+});
+
 test("changes made at the same moment are all kept", async () => {
   await Promise.all(
     ["a", "b", "c"].map((id) => createDetailsStore(folder).update(add(id))),

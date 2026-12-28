@@ -88,6 +88,25 @@ test("returns focus to the route that was opened", () => {
   expect(screen.getByRole("button", { name: "Route 2" })).toHaveFocus();
 });
 
+test("can show only gravel routes", async () => {
+  const { routes, activities } = invent(3);
+  const marked = withDetails(routes[1], { ...NO_DETAILS, surface: "gravel" });
+  setUp({ routes: [routes[0], marked, routes[2]], activities });
+  await userEvent.click(screen.getByRole("button", { name: "Gravel" }));
+  expect(names()).toEqual(["Route 2"]);
+  expect(screen.getByText("1 gravel route matches.")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Road" }));
+  // The others are unmarked.
+  expect(screen.getByText("No road routes to suggest")).toBeInTheDocument();
+});
+
+test("says how to mark a route when none are gravel", async () => {
+  setUp(invent(2));
+  await userEvent.click(screen.getByRole("button", { name: "Gravel" }));
+  expect(screen.getByText("No gravel routes to suggest")).toBeInTheDocument();
+  expect(screen.getByText(/mark it as gravel/)).toBeInTheDocument();
+});
+
 test("explains when every route is hidden", () => {
   const { routes, activities } = invent(2);
   const hidden = routes.map((route) =>
