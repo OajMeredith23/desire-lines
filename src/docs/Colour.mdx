@@ -1,0 +1,59 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Swatches } from "./tokens";
+
+<Meta title="Foundations/Colour" />
+
+# Colour
+
+Values live in `src/styles/tokens.css` in two layers. The palette holds raw values. The
+semantic names below say what a colour is for, and each has a light and a dark value.
+Components use only semantic names: Tailwind's own palette is switched off, so
+`bg-surface` works and `bg-gray-100` does not.
+
+Use the theme menu in the toolbar to see both themes.
+
+## Interface
+
+<Swatches
+  tokens={[
+    ["surface", "Page and panel background"],
+    ["surface-sunken", "Behind the map and wells"],
+    ["surface-raised", "Popovers, dialogs, toasts"],
+    ["surface-hover", "Hovered or highlighted rows"],
+    ["text", "Main text"],
+    ["text-muted", "Supporting text"],
+    ["border", "Dividers and card edges"],
+    ["border-strong", "Edges of form controls"],
+    ["accent", "Main action, links, focus"],
+    ["accent-subtle", "Background of selected items"],
+    ["danger", "Errors and destructive actions"],
+    ["success", "Confirmation"],
+  ]}
+/>
+
+## Routes
+
+State also changes line width or opacity, so it never depends on colour alone.
+
+<Swatches
+  tokens={[
+    ["route", "Default"],
+    ["route-hover", "Hovered, drawn wider"],
+    ["route-selected", "Selected, widest, with an outline"],
+    ["route-dimmed", "Others while one is selected"],
+  ]}
+/>
+
+## Sports
+
+Each sport also has its own icon and dash pattern.
+
+<Swatches
+  tokens={[
+    ["sport-ride", "Ride, solid"],
+    ["sport-run", "Run, long dashes"],
+    ["sport-walk", "Walk, short dashes"],
+    ["sport-hike", "Hike, dash and dot"],
+    ["sport-other", "Everything else, longest dashes"],
+  ]}
+/>

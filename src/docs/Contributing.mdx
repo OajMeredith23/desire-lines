@@ -1,0 +1,30 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Contributing" />
+
+# Contributing a component
+
+1. Check whether an existing component already does it, perhaps with one more prop.
+2. Choose its home in `src/components/`:
+   - `ui`: general, knows nothing about routes or activities
+   - `domain`: understands the data in `src/domain`
+   - `map`: draws on or controls the map
+   - `layout`: arranges the page
+3. Create a folder with four files:
+
+```
+Thing/
+  Thing.tsx          the component, with a comment on each prop that needs one
+  Thing.stories.tsx  one story per variant and state
+  Thing.test.tsx     behaviour a user would notice
+  index.ts           re-exports the component
+```
+
+4. Run `npm run check`, then `npm run test:e2e`.
+
+## Rules
+
+- Build interactive parts on Radix, so keyboard and focus behaviour come with it.
+- Use semantic tokens. If one is missing, add it with light and dark values and document it.
+- Components receive data and report events. They never fetch.
+- Import `ui` from `domain`, never the reverse.

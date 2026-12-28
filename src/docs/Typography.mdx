@@ -1,0 +1,27 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Sample } from "./tokens";
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+One family, Geist, served with the app. Use weight and size for hierarchy, not colour.
+
+<Sample>
+  <span className="text-2xl font-semibold">text-2xl: page titles</span>
+  <span className="text-xl font-semibold">text-xl: route names</span>
+  <span className="text-lg font-semibold">text-lg: dialog titles</span>
+  <span className="text-base">text-base: reading text</span>
+  <span className="text-sm">text-sm: controls and lists</span>
+  <span className="text-xs">text-xs: labels and badges</span>
+</Sample>
+
+## Figures
+
+Add `tabular-nums` to any number that changes or sits in a column. Format numbers with the
+functions in `src/domain/format.ts`, never by hand.
+
+<Sample>
+  <span className="tabular-nums">111.1 km</span>
+  <span className="tabular-nums">808.8 km</span>
+</Sample>

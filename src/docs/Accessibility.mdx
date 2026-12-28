@@ -1,0 +1,22 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Accessibility" />
+
+# Accessibility
+
+The target is WCAG 2.2 level AA. `npm run test:e2e` scans every story in both themes, and
+the Accessibility panel here shows the same results while you work. Automated scans miss
+things, so also check by hand.
+
+## Before merging a component
+
+- Use it with only the keyboard. Focus is always visible and never trapped by accident.
+- Every control has a name that makes sense read aloud on its own.
+- Nothing depends on colour alone.
+- Pointer targets are at least 24px in each direction.
+- It works at 200% zoom and at 320px wide.
+
+## The map
+
+Lines on a canvas cannot be reached by keyboard or screen reader. Always place `RouteList`
+beside `RouteMap`; focusing a row highlights its line.

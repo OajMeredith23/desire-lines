@@ -1,0 +1,45 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { Sample } from "./tokens";
+
+<Meta title="Foundations/Spacing and shape" />
+
+# Spacing and shape
+
+Spacing follows Tailwind's 4px scale: `gap-2` is 8px and `p-4` is 16px.
+
+- 4 to 8px inside a control
+- 12 to 16px between related items
+- 20 to 24px around groups
+
+Controls are 32px (`sm`) or 40px (`md`) high.
+
+## Corners
+
+<Sample>
+  <span className="rounded-sm border border-border-strong p-3">
+    rounded-sm: badges, checkboxes
+  </span>
+  <span className="rounded-md border border-border-strong p-3">
+    rounded-md: buttons, fields
+  </span>
+  <span className="rounded-lg border border-border-strong p-3">
+    rounded-lg: cards, dialogs
+  </span>
+</Sample>
+
+## Elevation
+
+Use a border first. Add a shadow only to things that float.
+
+<Sample>
+  <span className="rounded-md bg-surface-raised p-3 shadow-raised">
+    shadow-raised: on the map
+  </span>
+  <span className="rounded-md bg-surface-raised p-3 shadow-overlay">
+    shadow-overlay: popovers, dialogs
+  </span>
+</Sample>
+
+## Layers
+
+From back to front: `z-panel`, `z-overlay`, `z-popover`, `z-toast`. Do not use other values.
