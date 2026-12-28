@@ -132,7 +132,7 @@ test("hidden routes are never suggested, even to fill a gap", () => {
   ).toEqual([["shown"]]);
 });
 
-test("can offer only one surface, even to fill a gap, and unmarked routes count as road", () => {
+test("can offer only routes marked with one surface, even to fill a gap", () => {
   const gravel = { surface: "gravel" } as const;
   const sketches = [
     { id: "unmarked" },
@@ -143,7 +143,7 @@ test("can offer only one surface, even to fill a gap, and unmarked routes count 
   expect(pages(sketches, twoHours, { surface: "gravel" })).toEqual([
     ["gravel", "short gravel"],
   ]);
-  expect(pages(sketches, twoHours, { surface: "road" })).toEqual([["unmarked", "road"]]);
+  expect(pages(sketches, twoHours, { surface: "road" })).toEqual([["road"]]);
   expect(matching(sketches)).toEqual(["unmarked", "gravel"]);
 });
 

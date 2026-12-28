@@ -85,7 +85,7 @@ test("a route marked as gravel is the only gravel idea", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("gravel.png") });
   await page.getByRole("button", { name: "Road", exact: true }).click();
-  await expect(cards.filter({ hasText: "Invented loop again" })).toHaveCount(0);
+  await expect(page.getByText("No road routes to suggest")).toBeVisible();
 });
 
 test("a damaged file is left alone, and the map still works", async ({ page }) => {

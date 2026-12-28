@@ -14,10 +14,7 @@ export interface RideGoal {
 export interface SuggestOptions {
   /** Includes routes that start far from the usual place. */
   furtherAway?: boolean;
-  /**
-   * Leaves out the other surface, even to fill a gap. Null means any. Unmarked routes
-   * count as road.
-   */
+  /** Keeps only routes marked with it, even to fill a gap. Null means any. */
   surface?: Surface | null;
 }
 
@@ -68,7 +65,7 @@ export function suggestRoutes(
     const ridden = route.activityIds.flatMap((id) => rides.get(id) ?? []);
     const details = route.details ?? NO_DETAILS;
     if (details.hidden || ridden.length === 0) return [];
-    if (surface && (details.surface ?? "road") !== surface) return [];
+    if (surface && details.surface !== surface) return [];
     // Any of them, as a route may have been ridden in both directions.
     const near =
       !home || ridden.some((ride) => metresBetween(ride.geometry[0], home) <= NEARBY);

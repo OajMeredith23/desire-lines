@@ -96,7 +96,8 @@ test("can show only gravel routes", async () => {
   expect(names()).toEqual(["Route 2"]);
   expect(screen.getByText("1 gravel route matches.")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Road" }));
-  expect(names()).toEqual(["Route 1", "Route 3"]);
+  // The others are unmarked.
+  expect(screen.getByText("No road routes to suggest")).toBeInTheDocument();
 });
 
 test("says how to mark a route when none are gravel", async () => {

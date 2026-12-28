@@ -31,7 +31,7 @@ The key is for your own data and expires after a year at most.
 
 Choose a riding time or a distance to see three routes you have ridden before. Favourites
 come first, then the rest, each with the one ridden longest ago first. You can ask for only
-road, which includes unmarked routes, or only gravel. Only routes that start within 5 km of
+the routes you have marked as road, or as gravel. Only routes that start within 5 km of
 where most of your rides begin are offered, unless you include those further away. The rules
 are in `src/domain/suggestRoutes.ts`.
 
