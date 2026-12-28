@@ -2,14 +2,18 @@ import type { Activity, Position } from "@/domain/types";
 import { GarminError, type GarminClient } from "./client";
 import { isRide, toActivity } from "./convert";
 import type { GarminStore } from "./store";
-import { readTrack, simplify } from "./track";
+import { readTrack, simplify, toProfile } from "./track";
 
 /** Close enough that the line looks the same at street level. */
 const TOLERANCE_METRES = 5;
+/** Less than the error in most recorded heights. */
+const HEIGHT_TOLERANCE_METRES = 3;
 
 export interface ImportResult {
   /** Activities now ready for the map. */
   imported: number;
+  /** How many of those recorded height, for elevation graphs. */
+  withHeight: number;
   /** Files fetched this time. The rest were already on disk. */
   downloaded: number;
   /** Other sports, and virtual or indoor rides. */
@@ -34,6 +38,7 @@ export async function importActivities(
   const rides = all.filter(({ activityType }) => isRide(activityType.typeKey));
   const result: ImportResult = {
     imported: 0,
+    withHeight: 0,
     downloaded: 0,
     notRides: all.length - rides.length,
     withoutGps: 0,
@@ -54,7 +59,12 @@ export async function importActivities(
         await store.writeFit(garmin.activityId, file);
         result.downloaded++;
       }
-      const activity = toActivity(garmin, simplify(track, TOLERANCE_METRES).map(round));
+      const path = track.map(({ position }) => position);
+      const activity = toActivity(
+        garmin,
+        simplify(path, TOLERANCE_METRES).map(round),
+        toProfile(track, HEIGHT_TOLERANCE_METRES),
+      );
       if (activity) activities.push(activity);
       else result.withoutGps++;
     } catch (error) {
@@ -70,6 +80,7 @@ export async function importActivities(
   }
 
   result.imported = activities.length;
+  result.withHeight = activities.filter(({ profile }) => profile).length;
   await store.writeActivities(activities);
   return result;
 }
