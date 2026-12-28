@@ -23,7 +23,7 @@ test("groups imported activities and keeps the path of each", async () => {
   expect(data.activities[1].geometry).toEqual(again.geometry);
 });
 
-test("an import with nothing outdoors is empty, not sample data", async () => {
+test("an import with no rides is empty, not sample data", async () => {
   expect(await loadExplorerData({ ...never, readActivities: async () => [] })).toEqual({
     routes: [],
     activities: [],

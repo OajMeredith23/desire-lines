@@ -36,15 +36,15 @@ function setUp(list: GarminActivity[], download: GarminClient["downloadFit"]) {
   return { client, store: createGarminStore(join(folder, "garmin")) };
 }
 
-test("imports outdoor activities and fetches nothing for the others", async () => {
+test("imports bike rides and fetches nothing for the others", async () => {
   const { client, store } = setUp(
-    [activity(1), activity(2, "virtual_ride")],
+    [activity(1), activity(2, "virtual_ride"), activity(3, "running")],
     async () => line,
   );
   expect(await importActivities(client, store)).toEqual({
     imported: 1,
     downloaded: 1,
-    notOutdoors: 1,
+    notRides: 2,
     withoutGps: 0,
     failed: 0,
   });
@@ -137,4 +137,19 @@ test("files are private to the user, with none left half written", async () => {
   expect((await stat(join(folder, "garmin"))).mode & 0o777).toBe(0o700);
   expect((await stat(join(folder, "garmin/activities.json"))).mode & 0o777).toBe(0o600);
   expect(await readdir(join(folder, "garmin/files"))).toEqual(["1.fit"]);
+});
+
+test("leaves out other sports saved by earlier imports, but keeps their files", async () => {
+  const { client, store } = setUp(
+    [activity(1), activity(2, "running")],
+    async () => line,
+  );
+  await importActivities(client, store);
+  const [ride] = (await store.readActivities())!;
+  await store.writeActivities([ride, { ...ride, id: "garmin-2", sport: "run" }]);
+  await store.writeFit(2, line);
+
+  expect((await store.readActivities())?.map(({ id }) => id)).toEqual(["garmin-1"]);
+  await importActivities(client, store);
+  expect(await store.readFit(2)).toEqual(line);
 });

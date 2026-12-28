@@ -13,6 +13,8 @@ test("shows imported activities, grouped, without the sample note or tags", asyn
   page,
 }) => {
   await expect(page.getByRole("status")).toHaveText("3 routes, 4 activities");
+  // The file also holds a run, as saved by earlier versions.
+  await expect(page.getByText("Invented run")).toBeHidden();
   await expect(page.getByText("These routes are invented")).toBeHidden();
   await expect(page.getByRole("group", { name: "Tags" })).toBeHidden();
   await expect.poll(() => coloursOnMap(page)).toBeGreaterThan(5);

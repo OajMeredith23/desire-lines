@@ -113,7 +113,7 @@ export function RouteExplorer({
           {activities.length === 0 ? (
             <EmptyState
               icon={<MapPin />}
-              title="No outdoor activities yet"
+              title="No bike rides yet"
               description="Record one with GPS and send it to Garmin Connect, then sync again."
             />
           ) : (

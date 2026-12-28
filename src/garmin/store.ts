@@ -13,7 +13,7 @@ export function garminFolder(): string {
 export interface GarminStore {
   readFit(activityId: number): Promise<Buffer | null>;
   writeFit(activityId: number, file: Buffer): Promise<void>;
-  /** Null if nothing has been imported yet. */
+  /** Bike rides only. Null if nothing has been imported yet. */
   readActivities(): Promise<Activity[] | null>;
   writeActivities(activities: Activity[]): Promise<void>;
   /** When activities were last written. Null if nothing has been imported yet. */
@@ -38,7 +38,10 @@ export function createGarminStore(folder = garminFolder()): GarminStore {
     writeFit: (activityId, file) => write(fitFile(activityId), file),
     async readActivities() {
       const content = await readIfPresent(activitiesFile);
-      return content ? JSON.parse(content.toString("utf8")) : null;
+      if (!content) return null;
+      const activities: Activity[] = JSON.parse(content.toString("utf8"));
+      // Earlier versions also saved other sports.
+      return activities.filter(({ sport }) => sport === "ride");
     },
     writeActivities: (activities) => write(activitiesFile, JSON.stringify(activities)),
     lastImport: () => ifPresent(async () => (await stat(activitiesFile)).mtime),
