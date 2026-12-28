@@ -97,16 +97,23 @@ test("a parallel road is a separate route", () => {
   expect(groups(activity("a", road), activity("b", parallel))).toHaveLength(2);
 });
 
-test("a route keeps its id when repeated, and takes the newest name", () => {
+test("a route keeps its id when repeated, and takes the newest name, line and heights", () => {
   const first = activity("first", loop);
-  const second = activity("second", recordedAgain(loop));
+  const second: Activity = {
+    ...activity("second", recordedAgain(loop)),
+    profile: [
+      [0, 50],
+      [1000, 60],
+    ],
+  };
   const [before] = groupRoutes([first]);
   const [after] = groupRoutes([second, first]);
   expect(before.id).toBe("route-first");
   expect(after).toEqual({
     id: "route-first",
     name: "Name of second",
-    geometry: loop,
+    geometry: second.geometry,
+    profile: second.profile,
     activityIds: ["second", "first"],
   });
 });

@@ -9,12 +9,13 @@ const SAME_ROUTE = 0.85;
 
 /**
  * Groups activities that draw much the same line on the map. Direction and
- * number of laps are ignored. The result is ordered by most recent activity.
+ * number of laps are ignored. The result is ordered by most recent activity, whose
+ * line and heights stand for the route.
  */
 export function groupRoutes(activities: readonly Activity[]): Route[] {
   const groups: { footprint: Footprint; members: Activity[] }[] = [];
 
-  // Oldest first, so the first ride defines the route and later ones never move it.
+  // Oldest first, so the first ride decides what else joins the route.
   for (const activity of activities.toSorted(byStart)) {
     const footprint = footprintOf(activity.geometry);
     let best: (typeof groups)[number] | undefined;
@@ -33,8 +34,8 @@ export function groupRoutes(activities: readonly Activity[]): Route[] {
     .map(({ first, newestFirst }) => ({
       id: `route-${first.id}`,
       name: newestFirst[0].name,
-      geometry: first.geometry,
-      profile: first.profile,
+      geometry: newestFirst[0].geometry,
+      profile: newestFirst[0].profile,
       activityIds: newestFirst.map((activity) => activity.id),
     }));
 }

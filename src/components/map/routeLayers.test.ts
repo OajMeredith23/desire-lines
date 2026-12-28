@@ -86,12 +86,12 @@ test("the map starts where most activity is, not at a one-off trip", () => {
 });
 
 test("draws the path of every activity, under the id of its route", () => {
-  const activity = (id: string, lng: number): Activity => ({
+  const activity = (id: string, lng: number, day = 1): Activity => ({
     id,
     source: "garmin",
     sourceUrl: "",
     name: id,
-    startedAt: "2026-06-01T08:00:00",
+    startedAt: `2026-06-0${day}T08:00:00`,
     distance: 1,
     duration: 1,
     elevationGain: 0,
@@ -110,6 +110,13 @@ test("draws the path of every activity, under the id of its route", () => {
     ["a", -3.2],
     ["a", -3.19],
   ]);
+
+  // The newest is on top, whatever order they arrive in.
+  const { features: ordered } = toStrands(
+    [shared],
+    [activity("two", -3.19, 2), activity("one", -3.2, 1)],
+  );
+  expect(ordered.map((f) => f.geometry.coordinates[0][0])).toEqual([-3.2, -3.19]);
 });
 
 test("colour builds up without the lines getting wider", () => {

@@ -36,7 +36,10 @@ export function toFeatures(routes: readonly Route[]): FeatureCollection<LineStri
   };
 }
 
-/** The path of each activity, carrying the id of the route it belongs to. */
+/**
+ * The path of each activity, carrying the id of the route it belongs to. The newest is
+ * last, so on top: where several overlap, it is the one that the pointer finds.
+ */
 export function toStrands(
   routes: readonly Route[],
   activities: readonly Activity[],
@@ -46,7 +49,7 @@ export function toStrands(
   );
   return {
     type: "FeatureCollection",
-    features: activities.flatMap(({ id, geometry }) => {
+    features: activities.toSorted(byStart).flatMap(({ id, geometry }) => {
       const route = routeOf.get(id);
       if (!route) return [];
       return {
@@ -242,4 +245,8 @@ export function routeLayers(options: {
       ACTIVITIES_ID,
     ),
   ];
+}
+
+function byStart(a: Activity, b: Activity): number {
+  return a.startedAt.localeCompare(b.startedAt);
 }
