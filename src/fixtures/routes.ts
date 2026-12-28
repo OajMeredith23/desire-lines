@@ -1,4 +1,4 @@
-import type { Activity, Position, Route, Tag } from "@/domain/types";
+import type { Activity, Position, ProfilePoint, Route, Tag } from "@/domain/types";
 
 /*
  * Invented data for Storybook, tests and the demo page. The paths are drawn by
@@ -37,6 +37,19 @@ function lengthInMetres(path: Position[]): number {
     total += Math.hypot(x, y) * 6_371_000;
   }
   return total;
+}
+
+/** Invented hills that climb about as much in total as the sketch says. */
+function hills(length: number, climbing: number): ProfilePoint[] | undefined {
+  // As if recorded without height.
+  if (climbing === 0) return undefined;
+  const count = 1 + (climbing % 4);
+  const steps = 60;
+  return Array.from({ length: steps + 1 }, (_, i): ProfilePoint => {
+    const along = i / steps;
+    const hill = Math.sin(along * count * Math.PI) ** 2;
+    return [Math.round(along * length), Math.round(30 + (climbing / count) * hill)];
+  });
 }
 
 interface Outing {
@@ -280,6 +293,7 @@ export const fixtureRoutes: Route[] = sketches.map((sketch) => {
     id: sketch.id,
     name: sketch.name,
     geometry,
+    profile: hills(length, sketch.climbing),
     activityIds,
   };
 });

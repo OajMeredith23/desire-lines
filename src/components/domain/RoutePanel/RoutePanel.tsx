@@ -8,6 +8,7 @@ import { formatDistance, formatDuration } from "@/domain/format";
 import type { Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { ActivityList } from "../ActivityList";
+import { ElevationGraph } from "../ElevationGraph";
 import { RouteDetailsEditor, type RouteDetailsEditorProps } from "../RouteDetailsEditor";
 import { Stat } from "../Stat";
 
@@ -66,6 +67,7 @@ export function RoutePanel({
         <Stat label="Total distance" value={formatDistance(totalDistance, units)} />
         <Stat label="Total time" value={formatDuration(totalDuration)} />
       </dl>
+      {route.profile && <ElevationGraph profile={route.profile} units={units} />}
       <ActivityList activities={activities} units={units} />
     </section>
   );

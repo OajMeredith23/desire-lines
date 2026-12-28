@@ -26,7 +26,7 @@ test("counts a climb that the route ends on", () => {
 
 test("says when nothing stands out, on flat routes and ones that only go down", () => {
   for (const heights of [
-    [5, 9, 5, 8],
+    [30, 43, 30, 43],
     [300, 200, 100],
   ]) {
     expect(describeProfile(profile(...heights))).toBe("No climbs that stand out.");

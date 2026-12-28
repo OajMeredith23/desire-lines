@@ -55,6 +55,30 @@ test("selecting a route shows its activities with source links", async ({ page }
   );
 });
 
+test("a route shows its elevation, read out by mouse or keyboard", async ({ page }) => {
+  await page.getByRole("button", { name: /Pentlands loop/ }).click();
+  const graph = page.getByRole("figure");
+  await expect(graph).toContainText("One main climb of 520 m");
+  const slider = graph.getByRole("slider", { name: "Distance along the route" });
+  await slider.scrollIntoViewIfNeeded();
+  await slider.hover();
+  await expect(graph.getByText(/ m at 2[12]\.\d km$/)).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("elevation.png") });
+  await page.mouse.move(0, 0);
+  await expect(graph.getByText(/ m at /)).toBeHidden();
+
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^0\.4 km, 3\d m high$/);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Recorded without height.
+  await page.getByRole("button", { name: "All routes", exact: true }).click();
+  await page.getByRole("button", { name: /Cramond spin/ }).click();
+  await expect(graph).toHaveCount(0);
+});
+
 test("clicking where routes meet lists every activity through that spot", async ({
   page,
 }) => {

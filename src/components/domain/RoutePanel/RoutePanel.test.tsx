@@ -7,6 +7,16 @@ import { RoutePanel } from "./RoutePanel";
 
 const matches = filterRoutes(fixtureRoutes, fixtureActivities, NO_FILTERS);
 
+test("leaves the elevation graph out when there are no heights", () => {
+  const [match] = matches;
+  const { rerender } = render(<RoutePanel match={match} onBack={jest.fn()} />);
+  expect(screen.getByRole("figure")).toHaveTextContent("Elevation");
+  const without = { ...match, route: { ...match.route, profile: undefined } };
+  rerender(<RoutePanel match={without} onBack={jest.fn()} />);
+  expect(screen.queryByRole("figure")).not.toBeInTheDocument();
+  expect(screen.queryByText("Elevation")).not.toBeInTheDocument();
+});
+
 test("focuses the route name, totals its activities and goes back", async () => {
   const [match] = matches;
   const onBack = jest.fn();

@@ -10,7 +10,7 @@ export interface Climb {
 }
 
 /** Metres. Smaller rises are too slight to call a climb, and may only be GPS error. */
-const SMALLEST_CLIMB = 10;
+const SMALLEST_CLIMB = 20;
 /** On a hilly route, rises smaller than this part of its whole height are left out. */
 const SMALLEST_SHARE = 0.1;
 
@@ -54,7 +54,8 @@ export function describeProfile(profile: readonly ProfilePoint[], units?: Units)
   const climbs = findClimbs(profile);
   if (climbs.length === 0) return "No climbs that stand out.";
   const { gain, from, to } = climbs.reduce((a, b) => (b.gain > a.gain ? b : a));
-  const biggest = `${formatElevation(gain, units)}, from ${formatDistance(from, units)} to ${formatDistance(to, units)}`;
+  const start = from === 0 ? "the start" : formatDistance(from, units);
+  const biggest = `${formatElevation(gain, units)}, from ${start} to ${formatDistance(to, units)}`;
   return climbs.length === 1
     ? `One main climb of ${biggest}.`
     : `${climbs.length} main climbs. The biggest is ${biggest}.`;

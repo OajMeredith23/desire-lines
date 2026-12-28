@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { DEFAULT_GOAL, goalOf } from "@/domain/rideGoal";
 import { NO_DETAILS, withDetails } from "@/domain/routeDetails";
 import type { Suggestion } from "@/domain/suggestRoutes";
+import type { ProfilePoint } from "@/domain/types";
 import { fixtureRoutes } from "@/fixtures/routes";
 import { IdeaCard } from "./IdeaCard";
 
@@ -39,6 +40,20 @@ test("shows what helps to choose, and opens the route", async () => {
   expect(screen.queryByText(/shorter|longer/)).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Canal and back roads" }));
   expect(onOpen).toHaveBeenCalled();
+});
+
+test("shows an elevation graph only when there are heights", () => {
+  const show = (route: Suggestion["route"]) => (
+    <IdeaCard idea={{ ...idea, route }} goal={DEFAULT_GOAL} onOpen={jest.fn()} />
+  );
+  const profile: ProfilePoint[] = [
+    [0, 40],
+    [5000, 240],
+  ];
+  const { rerender } = render(show({ ...idea.route, profile }));
+  expect(screen.getByText(/One main climb of 200 m/)).toBeInTheDocument();
+  rerender(show({ ...idea.route, profile: undefined }));
+  expect(screen.queryByText(/climb/)).not.toBeInTheDocument();
 });
 
 test.each([

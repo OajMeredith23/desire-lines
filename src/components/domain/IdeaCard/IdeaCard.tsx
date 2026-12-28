@@ -5,6 +5,7 @@ import { SURFACE_LABELS } from "@/domain/labels";
 import type { RideGoal, Suggestion } from "@/domain/suggestRoutes";
 import type { Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
+import { ElevationGraph } from "../ElevationGraph";
 import { RouteThumbnail } from "../RouteThumbnail";
 import { Stat } from "../Stat";
 
@@ -49,6 +50,9 @@ export function IdeaCard({ idea, goal, onOpen, autoFocus, units }: IdeaCardProps
           {goal && idea.misses && <Badge>{describeMiss(idea, goal, units)}</Badge>}
         </div>
       </div>
+      {route.profile && (
+        <ElevationGraph profile={route.profile} size="small" units={units} />
+      )}
       <dl className="grid grid-cols-3 gap-x-2 gap-y-3 text-sm">
         <Stat label="Distance" value={formatDistance(idea.distance, units)} />
         <Stat label="Riding time" value={formatDuration(idea.duration)} />
