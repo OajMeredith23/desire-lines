@@ -1,22 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { MapPin } from "lucide-react";
 import { FilterBar } from "@/components/domain/FilterBar";
 import { RouteList } from "@/components/domain/RouteList";
 import { RoutePanel } from "@/components/domain/RoutePanel";
 import { AppShell } from "@/components/layout/AppShell";
 import { RouteMap } from "@/components/map/RouteMap";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { count } from "@/domain/labels";
-import type { Activity, Route } from "@/domain/types";
+import { TAGS, type ActivitySummary, type Route } from "@/domain/types";
 
 export interface RouteExplorerProps {
   routes: readonly Route[];
-  activities: readonly Activity[];
+  activities: readonly ActivitySummary[];
+  /** Says that the routes are invented, and how to see real ones. */
+  sample?: boolean;
 }
 
-export function RouteExplorer({ routes, activities }: RouteExplorerProps) {
+export function RouteExplorer({ routes, activities, sample }: RouteExplorerProps) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -30,6 +34,11 @@ export function RouteExplorer({ routes, activities }: RouteExplorerProps) {
   const visibleRoutes = useMemo(() => matches.map((match) => match.route), [matches]);
   const longest = useMemo(
     () => activities.reduce((max, activity) => Math.max(max, activity.distance), 0),
+    [activities],
+  );
+  const tags = useMemo(
+    () =>
+      TAGS.filter((tag) => activities.some((activity) => activity.tags.includes(tag))),
     [activities],
   );
   // Undefined when filters hide the selected route, which shows the list again.
@@ -49,30 +58,49 @@ export function RouteExplorer({ routes, activities }: RouteExplorerProps) {
       panelOpen={panelOpen}
       onPanelOpenChange={setPanelOpen}
       panel={
-        <div className="flex flex-col gap-4">
-          <FilterBar value={filters} onValueChange={setFilters} longest={longest} />
-          <p role="status" className="text-sm text-text-muted">
-            {count(matches.length, "route")},{" "}
-            {count(activityCount, "activity", "activities")}
-          </p>
-          {selected ? (
-            <RoutePanel
-              match={selected}
-              onBack={() => {
-                select(null);
-                setReturnFocusTo(selected.route.id);
-              }}
+        activities.length === 0 ? (
+          <EmptyState
+            icon={<MapPin />}
+            title="No outdoor activities yet"
+            description="Record one with GPS, sync it to Garmin Connect, then run the import again."
+          />
+        ) : (
+          <div className="flex flex-col gap-4">
+            {sample && (
+              <p className="rounded-md bg-surface-sunken p-3 text-sm text-text-muted">
+                These routes are invented. To see your own, run{" "}
+                <code className="text-text">npm run import:garmin</code> and reload.
+              </p>
+            )}
+            <FilterBar
+              value={filters}
+              onValueChange={setFilters}
+              longest={longest}
+              tags={tags}
             />
-          ) : (
-            <RouteList
-              matches={matches}
-              onSelect={select}
-              onHover={setHoveredId}
-              hoveredId={hoveredId}
-              autoFocusId={returnFocusTo}
-            />
-          )}
-        </div>
+            <p role="status" className="text-sm text-text-muted">
+              {count(matches.length, "route")},{" "}
+              {count(activityCount, "activity", "activities")}
+            </p>
+            {selected ? (
+              <RoutePanel
+                match={selected}
+                onBack={() => {
+                  select(null);
+                  setReturnFocusTo(selected.route.id);
+                }}
+              />
+            ) : (
+              <RouteList
+                matches={matches}
+                onSelect={select}
+                onHover={setHoveredId}
+                hoveredId={hoveredId}
+                autoFocusId={returnFocusTo}
+              />
+            )}
+          </div>
+        )
       }
     >
       <RouteMap

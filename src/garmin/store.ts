@@ -2,18 +2,24 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Activity } from "@/domain/types";
 
-/** Where imported activities live. Ignored by Git: it shows where someone lives. */
-export const GARMIN_FOLDER = ".data/garmin";
+/**
+ * Where imported activities live. Ignored by Git: it shows where someone lives.
+ * Tests set DESIRE_LINES_DATA, so that they never open the real folder.
+ */
+export function garminFolder(): string {
+  return join(process.env.DESIRE_LINES_DATA ?? ".data", "garmin");
+}
 
 export interface GarminStore {
   readFit(activityId: number): Promise<Buffer | null>;
   writeFit(activityId: number, file: Buffer): Promise<void>;
-  readActivities(): Promise<Activity[]>;
+  /** Null if nothing has been imported yet. */
+  readActivities(): Promise<Activity[] | null>;
   writeActivities(activities: Activity[]): Promise<void>;
 }
 
 /** Keeps the original recordings, and the activities made from them, in a folder. */
-export function createGarminStore(folder = GARMIN_FOLDER): GarminStore {
+export function createGarminStore(folder = garminFolder()): GarminStore {
   const files = join(folder, "files");
   const activitiesFile = join(folder, "activities.json");
   const fitFile = (activityId: number) => join(files, `${activityId}.fit`);
@@ -30,7 +36,7 @@ export function createGarminStore(folder = GARMIN_FOLDER): GarminStore {
     writeFit: (activityId, file) => write(fitFile(activityId), file),
     async readActivities() {
       const content = await readIfPresent(activitiesFile);
-      return content ? JSON.parse(content.toString("utf8")) : [];
+      return content ? JSON.parse(content.toString("utf8")) : null;
     },
     writeActivities: (activities) => write(activitiesFile, JSON.stringify(activities)),
   };

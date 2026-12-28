@@ -1,18 +1,21 @@
-import type { Activity, Route, RouteFilters } from "./types";
+import type { ActivitySummary, Route, RouteFilters } from "./types";
 
 export const NO_FILTERS: RouteFilters = { days: {}, distance: null, tags: [] };
 
 export interface RouteMatch {
   route: Route;
   /** The activities on this route that match the filters, newest first. */
-  activities: Activity[];
+  activities: ActivitySummary[];
 }
 
 export function hasActiveFilters({ days, distance, tags }: RouteFilters): boolean {
   return Boolean(days.from || days.to || distance || tags.length);
 }
 
-function matches(activity: Activity, { days, distance, tags }: RouteFilters): boolean {
+function matches(
+  activity: ActivitySummary,
+  { days, distance, tags }: RouteFilters,
+): boolean {
   const day = activity.startedAt.slice(0, 10);
   if (days.from && day < days.from) return false;
   if (days.to && day > days.to) return false;
@@ -25,7 +28,7 @@ function matches(activity: Activity, { days, distance, tags }: RouteFilters): bo
 /** Routes with at least one activity that satisfies every filter. */
 export function filterRoutes(
   routes: readonly Route[],
-  activities: readonly Activity[],
+  activities: readonly ActivitySummary[],
   filters: RouteFilters,
 ): RouteMatch[] {
   const matching = new Map(

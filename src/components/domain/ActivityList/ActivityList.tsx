@@ -1,8 +1,8 @@
-import type { Activity, Units } from "@/domain/types";
+import type { ActivitySummary, Units } from "@/domain/types";
 import { ActivityCard } from "../ActivityCard";
 
 export interface ActivityListProps {
-  activities: readonly Activity[];
+  activities: readonly ActivitySummary[];
   units?: Units;
 }
 

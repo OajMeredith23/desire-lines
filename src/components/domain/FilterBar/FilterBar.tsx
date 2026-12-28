@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { hasActiveFilters, NO_FILTERS } from "@/domain/filterRoutes";
-import type { RouteFilters, Units } from "@/domain/types";
+import { TAGS, type RouteFilters, type Tag, type Units } from "@/domain/types";
 import { DateRangeFilter } from "../DateRangeFilter";
 import { DistanceFilter } from "../DistanceFilter";
 import { TagFilter } from "../TagFilter";
@@ -12,10 +12,18 @@ export interface FilterBarProps {
   onValueChange: (value: RouteFilters) => void;
   /** Length of the longest activity, in metres. */
   longest: number;
+  /** Tags to offer. With none, the tag filter is hidden. */
+  tags?: readonly Tag[];
   units?: Units;
 }
 
-export function FilterBar({ value, onValueChange, longest, units }: FilterBarProps) {
+export function FilterBar({
+  value,
+  onValueChange,
+  longest,
+  tags = TAGS,
+  units,
+}: FilterBarProps) {
   return (
     <div role="group" aria-label="Filters" className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -30,10 +38,13 @@ export function FilterBar({ value, onValueChange, longest, units }: FilterBarPro
           onValueChange={(distance) => onValueChange({ ...value, distance })}
         />
       </div>
-      <TagFilter
-        value={value.tags}
-        onValueChange={(tags) => onValueChange({ ...value, tags })}
-      />
+      {tags.length > 0 && (
+        <TagFilter
+          options={tags}
+          value={value.tags}
+          onValueChange={(chosen) => onValueChange({ ...value, tags: chosen })}
+        />
+      )}
       {hasActiveFilters(value) && (
         <Button
           size="sm"

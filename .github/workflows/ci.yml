@@ -33,7 +33,7 @@ jobs:
       - run: npm run build
       - run: npm run build-storybook
       # The visual project is left out: its baselines are made on macOS.
-      - run: npm run test:e2e -- --project=app --project=app-mobile --project=storybook
+      - run: npm run test:e2e -- --project=app --project=app-mobile --project=app-imported --project=storybook
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

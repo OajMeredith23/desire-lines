@@ -2,7 +2,7 @@
 import { groupRoutes } from "@/domain/groupRoutes";
 import { createGarminClient } from "@/garmin/client";
 import { importActivities } from "@/garmin/importActivities";
-import { createGarminStore, GARMIN_FOLDER } from "@/garmin/store";
+import { createGarminStore, garminFolder } from "@/garmin/store";
 
 async function main() {
   const apiKey = process.env.GARMIN_API_KEY;
@@ -26,14 +26,14 @@ async function main() {
     `Left out: ${result.notOutdoors} virtual or indoor, ${result.withoutGps} without GPS`,
   );
   if (result.failed) console.log(`Could not be read: ${result.failed}`);
-  const repeats = groupRoutes(await store.readActivities()).map(
+  const repeats = groupRoutes((await store.readActivities()) ?? []).map(
     (r) => r.activityIds.length,
   );
   console.log(
     `Routes: ${repeats.length}. Done more than once: ${repeats.filter((n) => n > 1).length}. ` +
       `Most repeats: ${Math.max(0, ...repeats)}.`,
   );
-  console.log(`Saved in ${GARMIN_FOLDER}`);
+  console.log(`Saved in ${garminFolder()}`);
   if (result.stoppedBecause) {
     console.error(
       `\nStopped early. ${result.stoppedBecause} Run this again to continue.`,

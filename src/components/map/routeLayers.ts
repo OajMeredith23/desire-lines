@@ -50,6 +50,38 @@ export function boundsOf(
       ];
 }
 
+/** About 100 km north to south. */
+const MAIN_AREA_DEGREES = 1;
+
+/**
+ * The routes around the place with the most activity. Fitting the map to every
+ * route would zoom out to a continent after one trip abroad.
+ */
+export function mainArea(routes: readonly Route[]): Route[] {
+  const centres = routes.flatMap((route) => {
+    const bounds = boundsOf([route]);
+    if (!bounds) return [];
+    const [[west, south], [east, north]] = bounds;
+    return [{ route, lng: (west + east) / 2, lat: (south + north) / 2 }];
+  });
+  // Counting each repeat makes the everyday places outweigh the one-off trips.
+  const typical = (axis: "lng" | "lat") => {
+    const all = centres.flatMap((c) =>
+      Array<number>(c.route.activityIds.length).fill(c[axis]),
+    );
+    return all.sort((a, b) => a - b)[Math.floor(all.length / 2)];
+  };
+  const [lng, lat] = [typical("lng"), typical("lat")];
+  const near = centres
+    .filter(
+      (c) =>
+        Math.abs(c.lng - lng) < MAIN_AREA_DEGREES &&
+        Math.abs(c.lat - lat) < MAIN_AREA_DEGREES,
+    )
+    .map((c) => c.route);
+  return near.length > 0 ? near : [...routes];
+}
+
 /** Matches one route, or nothing when `id` is null. */
 export function idFilter(id: string | null): ExpressionSpecification {
   return ["==", ["get", "id"], id ?? ""];

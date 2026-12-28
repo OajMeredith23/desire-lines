@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const APP = "http://localhost:3100";
+const APP_IMPORTED = "http://localhost:3101";
 const STORYBOOK = "http://localhost:6106";
 
 /** Tests run against production builds: `npm run build` and `npm run build-storybook`. */
@@ -17,6 +18,11 @@ export default defineConfig({
       name: "app",
       testMatch: "app.spec.ts",
       use: { ...devices["Desktop Chrome"], baseURL: APP },
+    },
+    {
+      name: "app-imported",
+      testMatch: "app.imported.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: APP_IMPORTED },
     },
     {
       name: "app-mobile",
@@ -36,7 +42,19 @@ export default defineConfig({
     },
   ],
   webServer: [
-    { command: "npx next start -p 3100", url: APP, reuseExistingServer: false },
+    // DESIRE_LINES_DATA keeps the tests away from the real activities in .data.
+    {
+      command: "npx next start --hostname localhost -p 3100",
+      url: APP,
+      reuseExistingServer: false,
+      env: { DESIRE_LINES_DATA: "e2e/data/none" },
+    },
+    {
+      command: "npx next start --hostname localhost -p 3101",
+      url: APP_IMPORTED,
+      reuseExistingServer: false,
+      env: { DESIRE_LINES_DATA: "e2e/data/imported" },
+    },
     {
       command: "node scripts/serve-static.mjs storybook-static 6106",
       url: `${STORYBOOK}/index.json`,

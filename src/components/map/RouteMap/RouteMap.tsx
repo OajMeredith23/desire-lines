@@ -16,6 +16,7 @@ import {
   HIT_LAYER,
   HOVER_LAYER,
   idFilter,
+  mainArea,
   routeLayers,
   SELECTED_LAYERS,
   SOURCE_ID,
@@ -81,11 +82,11 @@ export function RouteMap({
     setStyleVersion((version) => version + 1);
   });
 
-  const showAll = (animate = true) => {
-    const bounds = boundsOf(routes);
+  const show = (shown: readonly Route[], animate = true) => {
+    const bounds = boundsOf(shown);
     if (bounds) mapRef.current?.fitBounds(bounds, { ...FIT, animate });
   };
-  const showAllAtStart = useEffectEvent(() => showAll(false));
+  const showMainArea = useEffectEvent(() => show(mainArea(routes), false));
   const handleSelect = useEffectEvent((id: string | null) => onSelect?.(id));
   const handleHover = useEffectEvent((id: string | null) => onHover?.(id));
   const initialStyle = useEffectEvent(() => BASEMAP[theme]);
@@ -107,7 +108,7 @@ export function RouteMap({
       const current = map;
       let styleReady = false;
 
-      showAllAtStart();
+      showMainArea();
       current.on("style.load", () => {
         styleReady = true;
         addRoutes(current);
@@ -202,7 +203,7 @@ export function RouteMap({
         <MapControls
           onZoomIn={() => mapRef.current?.zoomIn()}
           onZoomOut={() => mapRef.current?.zoomOut()}
-          onShowAll={() => showAll()}
+          onShowAll={() => show(routes)}
         />
       </div>
       <div className="absolute top-3 right-16 left-3 flex flex-col items-start gap-2">

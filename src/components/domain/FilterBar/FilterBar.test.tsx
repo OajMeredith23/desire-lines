@@ -20,3 +20,10 @@ test("offers to clear only when something is active", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
   expect(onValueChange).toHaveBeenCalledWith(NO_FILTERS);
 });
+
+test("hides the tag filter when there are no tags to offer", () => {
+  render(
+    <FilterBar value={NO_FILTERS} longest={10_000} tags={[]} onValueChange={jest.fn()} />,
+  );
+  expect(screen.queryByRole("group", { name: "Tags" })).not.toBeInTheDocument();
+});

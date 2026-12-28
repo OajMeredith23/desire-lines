@@ -1,5 +1,5 @@
 import { SPORTS, type Route } from "@/domain/types";
-import { boundsOf, routeLayers, toFeatures } from "./routeLayers";
+import { boundsOf, mainArea, routeLayers, toFeatures } from "./routeLayers";
 
 const route: Route = {
   id: "a",
@@ -53,4 +53,24 @@ test("other routes fade when one is selected", () => {
     "line-color": "--route-dimmed",
     "line-opacity": 0.4,
   });
+});
+
+test("the map starts where most activity is, not at a one-off trip", () => {
+  const at = (id: string, lng: number, lat: number, times: number): Route => ({
+    ...route,
+    id,
+    activityIds: Array.from({ length: times }, (_, i) => `${id}-${i}`),
+    geometry: [
+      [lng, lat],
+      [lng + 0.1, lat + 0.1],
+    ],
+  });
+  const home = [at("commute", -3.2, 55.9, 30), at("loop", -3.4, 55.8, 2)];
+  const trips = [
+    at("alps", 6.5, 45.9, 1),
+    at("coast", 2.6, 39.6, 1),
+    at("lake", 10, 46, 1),
+  ];
+  expect(mainArea([...trips, ...home]).map((r) => r.id)).toEqual(["commute", "loop"]);
+  expect(mainArea([])).toEqual([]);
 });

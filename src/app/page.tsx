@@ -1,6 +1,19 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { ExplorerLoading } from "@/features/explorer/ExplorerLoading";
+import { loadExplorerData } from "@/features/explorer/loadExplorerData";
 import { RouteExplorer } from "@/features/explorer/RouteExplorer";
-import { fixtureActivities, fixtureRoutes } from "@/fixtures/routes";
 
 export default function Home() {
-  return <RouteExplorer routes={fixtureRoutes} activities={fixtureActivities} />;
+  return (
+    <Suspense fallback={<ExplorerLoading />}>
+      <Explorer />
+    </Suspense>
+  );
+}
+
+async function Explorer() {
+  // Read on each visit, so private activities are never written into the build.
+  await connection();
+  return <RouteExplorer {...await loadExplorerData()} />;
 }

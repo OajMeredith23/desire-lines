@@ -1,14 +1,14 @@
 import { Badge } from "@/components/ui/Badge";
 import { formatDistance, formatDuration, formatElevation } from "@/domain/format";
 import { TAG_LABELS } from "@/domain/labels";
-import type { Activity, Units } from "@/domain/types";
+import type { ActivitySummary, Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { SourceLink } from "../SourceLink";
 import { SportIcon } from "../SportIcon";
 import { Stat } from "../Stat";
 
 export interface ActivityCardProps {
-  activity: Activity;
+  activity: ActivitySummary;
   units?: Units;
 }
 

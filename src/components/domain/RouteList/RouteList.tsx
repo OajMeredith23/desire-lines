@@ -34,7 +34,7 @@ export function RouteList({
       <EmptyState
         icon={<RouteIcon />}
         title="No routes match"
-        description="Try a longer time period or fewer tags."
+        description="Try a longer time period or a wider distance."
       />
     );
   }

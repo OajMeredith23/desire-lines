@@ -12,8 +12,8 @@ export type Tag = (typeof TAGS)[number];
 
 export type Position = [longitude: number, latitude: number];
 
-/** One recorded outing. Independent of provider: importers map onto this shape. */
-export interface Activity {
+/** What we show about one recorded outing. Independent of provider. */
+export interface ActivitySummary {
   id: string;
   source: Source;
   /** Page for this activity on the source platform. */
@@ -29,6 +29,10 @@ export interface Activity {
   /** Metres. */
   elevationGain: number;
   tags: Tag[];
+}
+
+/** An outing with its recorded path. Importers map onto this shape. */
+export interface Activity extends ActivitySummary {
   geometry: Position[];
 }
 

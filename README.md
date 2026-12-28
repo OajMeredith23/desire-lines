@@ -3,8 +3,8 @@
 Everywhere you've been, on one map. Desire Lines imports your activities, groups them into
 routes and lets you filter and explore them.
 
-**Status:** the design system and the main screen run on invented data. Garmin activities can
-be imported, but are not shown yet.
+**Status:** shows your own Garmin activities, on your own computer. Until you import some, it
+shows invented routes.
 
 ## Run it
 
@@ -25,7 +25,7 @@ and put it in `.env.local` as `GARMIN_API_KEY=...`. Then:
 npm run import:garmin
 ```
 
-This saves your outdoor activities in `.data/`, which Git ignores. Later runs fetch only what
+Then reload the app. The import saves your outdoor activities in `.data/`, which Git ignores. Later runs fetch only what
 is new. The key is for your own data and expires after a year at most.
 
 ## Check it
@@ -64,6 +64,5 @@ provider, edit `src/components/map/mapConfig.ts`.
 
 ## Next
 
-1. Group repeat trips into routes and show them
-2. Accounts and storage with Supabase
-3. Other sources, such as Strava and Komoot
+1. Accounts and storage with Supabase
+2. Other sources, such as Strava and Komoot

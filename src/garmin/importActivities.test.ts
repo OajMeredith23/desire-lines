@@ -67,7 +67,7 @@ test("a second import fetches only what is new and drops what Garmin deleted", a
   const second = setUp([activity(3), activity(2)], async () => line);
   const result = await importActivities(second.client, second.store);
   expect(result).toMatchObject({ imported: 2, downloaded: 1 });
-  expect((await second.store.readActivities()).map((a) => a.id)).toEqual([
+  expect((await second.store.readActivities())?.map((a) => a.id)).toEqual([
     "garmin-3",
     "garmin-2",
   ]);
