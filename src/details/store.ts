@@ -1,6 +1,6 @@
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { isSurface, type SavedDetails } from "@/domain/routeDetails";
+import { isSurface, NO_DETAILS, type SavedDetails } from "@/domain/routeDetails";
 import { dataFolder, ifPresent, readIfPresent, writePrivately } from "@/lib/dataFiles";
 import { toDay } from "@/lib/day";
 
@@ -61,11 +61,8 @@ function parse(text: string): SavedDetails[] {
   if (version !== 1 || !Array.isArray(routes) || !routes.every(isSavedDetails)) {
     throw new Error("route-details.json is not in the expected format");
   }
-  // Files from before routes had a surface leave it out.
-  return routes.map((entry) => ({
-    ...entry,
-    surface: entry.surface ?? null,
-  }));
+  // Files from earlier versions leave out the details added since.
+  return routes.map((entry) => ({ ...NO_DETAILS, ...entry }));
 }
 
 function isSavedDetails(entry: Partial<SavedDetails> | null): entry is SavedDetails {
@@ -75,6 +72,7 @@ function isSavedDetails(entry: Partial<SavedDetails> | null): entry is SavedDeta
     typeof entry.hidden === "boolean" &&
     typeof entry.name === "string" &&
     typeof entry.note === "string" &&
+    (entry.reviewed === undefined || typeof entry.reviewed === "boolean") &&
     (entry.surface === undefined || entry.surface === null || isSurface(entry.surface))
   );
 }

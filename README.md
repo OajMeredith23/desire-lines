@@ -41,6 +41,9 @@ A route's page lets you mark it as a favourite, give it a name and note, mark it
 gravel, or keep it out of ride ideas. These are saved in `.data/route-details.json`. Imports
 never change them.
 
+To go through many at once, press **Review your routes**. It shows one at a time, starting with
+the most ridden, and carries on where you stopped.
+
 A copy is kept in `.data/backups` for each of the last 30 days with a change. For a copy
 somewhere else, use **Download favourites and notes** below the route list. To restore one,
 stop the app, replace `.data/route-details.json` with it, then start the app again.

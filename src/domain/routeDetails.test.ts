@@ -80,6 +80,14 @@ test("a surface is kept when its route joins another, and is unmarked until chos
   expect(changeDetails(apart, saved, apart[0], { surface: null })).toEqual([]);
 });
 
+test("a route stays reviewed when a new ride or another route joins it", () => {
+  const apart = [route("a"), route("b")];
+  const saved = changeDetails(apart, [], apart[1], { reviewed: true });
+  const [together] = attachDetails([route("new", "b", "a")], saved);
+  expect(together.details?.reviewed).toBe(true);
+  expect(changeDetails(apart, saved, apart[1], { reviewed: false })).toEqual([]);
+});
+
 test("keeps details whose rides are missing, in case they come back", () => {
   const gone = { ...NO_DETAILS, rideIds: ["gone"], note: "Keep me" };
   const routes = [route("a")];

@@ -46,6 +46,8 @@ export const FavouriteGravelWithNote: Story = {
     },
   },
 };
+/** While reviewing, with nothing asked for. */
+export const WithoutGoal: Story = { args: { goal: undefined } };
 /** Shown when too few routes match. */
 export const ABitLonger: Story = {
   args: { idea: { ...idea, duration: 9600, misses: "over" } },
