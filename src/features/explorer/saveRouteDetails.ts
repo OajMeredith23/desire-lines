@@ -1,18 +1,17 @@
 "use server";
 
+import { isAllowed, SIGNED_OUT } from "@/access/session";
 import { createDetailsStore } from "@/details/store";
 import { changeDetails, readChanges } from "@/domain/routeDetails";
 import type { RouteDetails } from "@/domain/types";
 import { createGarminStore } from "@/garmin/store";
 
-/**
- * Saves what the user says about a route. Resolves with what went wrong, if anything.
- * Like syncGarmin, it has no sign-in yet and relies on the app being local.
- */
+/** Saves what the user says about a route. Resolves with what went wrong, if anything. */
 export async function saveRouteDetails(
   routeId: string,
   changes: Partial<RouteDetails>,
 ): Promise<string | undefined> {
+  if (!(await isAllowed())) return SIGNED_OUT;
   // Can be called directly, so nothing about the input is certain.
   const checked = readChanges(changes);
   if (!checked) return "That could not be saved. Shorten the name or note.";

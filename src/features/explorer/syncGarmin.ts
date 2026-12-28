@@ -1,18 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { isAllowed, SIGNED_OUT } from "@/access/session";
 import { createGarminClient } from "@/garmin/client";
 import { createGarminStore } from "@/garmin/store";
 import { syncActivities, type SyncOutcome } from "@/garmin/syncActivities";
 
 let running: Promise<SyncOutcome> | undefined;
 
-/**
- * Brings the map up to date with Garmin. There is no sign-in yet, so this relies on
- * the app being reachable only from the computer it runs on. Add a check here first
- * if that changes.
- */
+/** Brings the map up to date with Garmin. */
 export async function syncGarmin(): Promise<SyncOutcome> {
+  if (!(await isAllowed())) return { added: 0, problem: SIGNED_OUT };
   const apiKey = process.env.GARMIN_API_KEY;
   if (!apiKey) {
     return {

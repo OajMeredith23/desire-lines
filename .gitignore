@@ -53,3 +53,4 @@ next-env.d.ts
 # written by the browser tests
 /e2e/data/sync/
 /e2e/data/details/
+/e2e/data/passcode/
