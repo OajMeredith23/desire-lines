@@ -16,6 +16,8 @@ export const HIT_RADIUS = 9;
 export const PLACE_ID = "place";
 export const SPOT_ID = "spot";
 export const HOVER_LAYER = "routes-hover";
+/** Other routes through a clicked spot, under the selected one. */
+export const BEHIND_LAYER = "routes-behind";
 export const SELECTED_LAYERS = ["routes-selected-casing", "routes-selected"];
 
 /** Width of an ordinary line, in pixels. */
@@ -183,10 +185,11 @@ export function spotLayer(token: TokenReader): CircleLayerSpecification {
 /** Every route layer, bottom to top. */
 export function routeLayers(options: {
   selectedIds: readonly string[];
+  behindIds?: readonly string[];
   hoveredId: string | null;
   token: TokenReader;
 }): LineLayerSpecification[] {
-  const { selectedIds, hoveredId, token } = options;
+  const { selectedIds, behindIds = [], hoveredId, token } = options;
   const line = (
     id: string,
     filter: ExpressionSpecification | undefined,
@@ -213,6 +216,11 @@ export function routeLayers(options: {
         ACTIVITIES_ID,
       ),
     ),
+    line(BEHIND_LAYER, idFilter(behindIds), {
+      "line-width": LINE_WIDTH,
+      "line-color": token("--route"),
+      "line-opacity": 0.6,
+    }),
     line(SELECTED_LAYERS[0], idFilter(selectedIds), {
       "line-width": 7,
       "line-color": token("--route-casing"),

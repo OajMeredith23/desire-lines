@@ -11,6 +11,7 @@ import { MapControls } from "../MapControls";
 import { MapLegend } from "../MapLegend";
 import {
   ACTIVITIES_ID,
+  BEHIND_LAYER,
   boundsOf,
   HIT_LAYER,
   HIT_RADIUS,
@@ -45,6 +46,8 @@ export interface RouteMapProps {
   activities: readonly Activity[];
   /** The map moves to a single selected route, unless there is also a `place`. */
   selectedIds?: readonly string[];
+  /** Drawn fainter than the selected route, for others through the same `place`. */
+  behindIds?: readonly string[];
   /** Marks a clicked spot. The map stays where it is. */
   place?: Place | null;
   /** Puts a dot on the map, for a point along the selected route. */
@@ -67,6 +70,7 @@ export function RouteMap({
   routes,
   activities,
   selectedIds = NONE,
+  behindIds = NONE,
   place = null,
   spot = null,
   hoveredId = null,
@@ -99,6 +103,7 @@ export function RouteMap({
     });
     for (const layer of routeLayers({
       selectedIds,
+      behindIds,
       hoveredId,
       token: readToken,
     })) {
@@ -221,6 +226,7 @@ export function RouteMap({
 
   const paintSelection = useEffectEvent((map: MapLibreMap) => {
     for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedIds));
+    map.setFilter(BEHIND_LAYER, idFilter(behindIds));
     const fade = selectedIds.length > 0;
     for (const strand of STRANDS) {
       const paint = strandPaint(strand, fade, readToken);
@@ -231,7 +237,7 @@ export function RouteMap({
   useEffect(() => {
     const map = mapRef.current;
     if (styleVersion && map?.getLayer(HOVER_LAYER)) paintSelection(map);
-  }, [selectedIds, styleVersion]);
+  }, [selectedIds, behindIds, styleVersion]);
 
   const showSelected = useEffectEvent(() => {
     const bounds = boundsOf(routes.filter((route) => route.id === onlySelected));

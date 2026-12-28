@@ -49,6 +49,22 @@ test("other routes fade when one is selected", () => {
   expect(often.paint).toMatchObject({ "line-opacity": 0 });
 });
 
+test("other routes through a clicked spot are drawn fainter, under the clicked one", () => {
+  const layers = routeLayers({
+    selectedIds: ["a"],
+    behindIds: ["b"],
+    hoveredId: null,
+    token,
+  });
+  const ids = layers.map((layer) => layer.id);
+  expect(ids.indexOf("routes-behind")).toBeLessThan(
+    ids.indexOf("routes-selected-casing"),
+  );
+  const behind = layers.find((layer) => layer.id === "routes-behind");
+  expect(behind?.filter).toEqual(["in", ["get", "id"], ["literal", ["b"]]]);
+  expect(behind?.paint?.["line-opacity"]).toBeLessThan(1);
+});
+
 test("the map starts where most activity is, not at a one-off trip", () => {
   const at = (id: string, lng: number, lat: number, times: number): Route => ({
     ...route,
