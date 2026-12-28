@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { pointAlong } from "@/domain/pointAlong";
 import { fixtureRoutes } from "@/fixtures/routes";
 import { blankBasemap, colourNear, coloursOnMap, mapReady, pointOnMap } from "./helpers";
 
@@ -60,12 +61,19 @@ test("a route shows its elevation, read out by mouse or keyboard", async ({ page
   const graph = page.getByRole("figure");
   await expect(graph).toContainText("One main climb of 520 m");
   const slider = graph.getByRole("slider", { name: "Distance along the route" });
+  // Half way round, on the map as it is once it has moved to this route.
+  const route = fixtureRoutes.find(({ name }) => name === "Pentlands loop")!;
+  const halfWay = await pointOnMap(page, [route], pointAlong(route.geometry, 0.5));
+  const dot = () => colourNear(page, halfWay, [27, 93, 191], 12);
+  expect(await dot()).toBe(false);
   await slider.scrollIntoViewIfNeeded();
   await slider.hover();
   await expect(graph.getByText(/ m at 2[12]\.\d km$/)).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("elevation.png") });
+  await expect.poll(dot).toBe(true);
   await page.mouse.move(0, 0);
   await expect(graph.getByText(/ m at /)).toBeHidden();
+  await expect.poll(dot).toBe(false);
 
   await slider.focus();
   await page.keyboard.press("Home");

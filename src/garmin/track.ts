@@ -1,4 +1,5 @@
 import { Decoder, Stream } from "@garmin/fitsdk";
+import { metresBetween } from "@/domain/pointAlong";
 import type { Position, ProfilePoint } from "@/domain/types";
 import { distanceToSegment } from "@/lib/distanceToSegment";
 
@@ -99,9 +100,4 @@ function keepShape<T>(
     }
   }
   return points.filter((_, index) => keep.has(index));
-}
-
-function metresBetween([lng1, lat1]: Position, [lng2, lat2]: Position): number {
-  const east = (lng2 - lng1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
-  return Math.hypot(east, lat2 - lat1) * METRES_PER_DEGREE;
 }

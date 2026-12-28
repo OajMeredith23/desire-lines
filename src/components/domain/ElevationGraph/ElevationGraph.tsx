@@ -15,11 +15,18 @@ export interface ElevationGraphProps {
   profile: readonly ProfilePoint[];
   /** `small` is only a shape. `large` has scales, and reads out any point along it. */
   size?: "small" | "large";
+  /** `large` only. Called with the distance being read out, or null when none is. */
+  onRead?: (distance: number | null) => void;
   units?: Units;
 }
 
 /** Height along a route, with the same information in words. */
-export function ElevationGraph({ profile, size = "large", units }: ElevationGraphProps) {
+export function ElevationGraph({
+  profile,
+  size = "large",
+  onRead,
+  units,
+}: ElevationGraphProps) {
   const [low, high] = heightRange(profile);
   const length = profile[profile.length - 1][0];
   const heightStep = stepFor(Math.max(high - low, SMALLEST_SPAN), 4);
@@ -102,6 +109,7 @@ export function ElevationGraph({ profile, size = "large", units }: ElevationGrap
             length={length}
             heightAt={(distance) => heightAt(profile, distance)}
             down={down}
+            onRead={onRead}
             units={units}
           />
         </div>
@@ -135,21 +143,32 @@ interface ReadoutProps {
   heightAt: (distance: number) => number;
   /** Where a height is, as a percentage from the top. */
   down: (height: number) => number;
+  onRead: ElevationGraphProps["onRead"];
   units?: Units;
 }
 
 /** An invisible slider over the graph, so that touch and arrow keys work as well as hover. */
-function Readout({ length, heightAt, down, units }: ReadoutProps) {
+function Readout({ length, heightAt, down, onRead, units }: ReadoutProps) {
   const [distance, setDistance] = useState(0);
   const [showing, setShowing] = useState(false);
   const height = heightAt(distance);
   const share = distance / length;
 
+  function show(next: number) {
+    setDistance(next);
+    setShowing(true);
+    onRead?.(next);
+  }
+
+  function hide() {
+    setShowing(false);
+    onRead?.(null);
+  }
+
   function follow(event: PointerEvent<HTMLInputElement>) {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const along = Math.max(0, Math.min(1, (event.clientX - left) / width));
-    setDistance(along * length);
-    setShowing(true);
+    show(along * length);
   }
 
   return (
@@ -162,14 +181,14 @@ function Readout({ length, heightAt, down, units }: ReadoutProps) {
         max={length}
         step={length / 100}
         value={distance}
-        onChange={(event) => setDistance(Number(event.target.value))}
-        onFocus={() => setShowing(true)}
-        onBlur={() => setShowing(false)}
+        onChange={(event) => show(Number(event.target.value))}
+        onFocus={() => show(distance)}
+        onBlur={hide}
         onPointerDown={follow}
         onPointerMove={follow}
-        onPointerLeave={(event) =>
-          setShowing(event.currentTarget === document.activeElement)
-        }
+        onPointerLeave={(event) => {
+          if (event.currentTarget !== document.activeElement) hide();
+        }}
         // Still scrolls the page when a finger moves up or down.
         className="peer absolute inset-0 size-full cursor-crosshair touch-pan-y opacity-0"
       />

@@ -35,6 +35,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Selected: Story = { args: { selectedIds: ["seat-loop"] } };
+/** A point being read out on the elevation graph. */
+export const Spot: Story = {
+  args: { selectedIds: ["seat-loop"], spot: [-3.158, 55.953] },
+};
 /** Several routes share the clicked spot, which is marked with a ring. */
 export const Place: Story = {
   args: {

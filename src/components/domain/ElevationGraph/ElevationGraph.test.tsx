@@ -26,14 +26,17 @@ test("labels distance and height, and describes the climbs", () => {
 });
 
 test("reads out the height at any point by keyboard", () => {
-  render(<ElevationGraph profile={hill} />);
+  const onRead = jest.fn();
+  render(<ElevationGraph profile={hill} onRead={onRead} />);
   const slider = screen.getByRole("slider", { name: "Distance along the route" });
   expect(screen.queryByText("at 2.5 km")).not.toBeInTheDocument();
   fireEvent.focus(slider);
   fireEvent.change(slider, { target: { value: "2500" } });
   expect(slider).toHaveAttribute("aria-valuetext", "2.5 km, 140 m high");
   expect(screen.getByText("at 2.5 km")).toBeInTheDocument();
+  expect(onRead).toHaveBeenLastCalledWith(2500);
   fireEvent.blur(slider);
+  expect(onRead).toHaveBeenLastCalledWith(null);
   expect(screen.queryByText("at 2.5 km")).not.toBeInTheDocument();
 });
 

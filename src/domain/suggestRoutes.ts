@@ -1,4 +1,5 @@
 import { footprintOf, similarity, type Footprint } from "./footprint";
+import { metresBetween } from "./pointAlong";
 import { NO_DETAILS } from "./routeDetails";
 import { summariseRoute, type RouteSummary } from "./summariseRoute";
 import type { Activity, Position, Route, Surface } from "./types";
@@ -167,11 +168,4 @@ export function usualStart(activities: readonly Activity[]): Position | undefine
     if (close > most) [best, most] = [start, close];
   }
   return best;
-}
-
-/** Accurate enough over the few kilometres that matter here. */
-function metresBetween([lng1, lat1]: Position, [lng2, lat2]: Position): number {
-  const metresPerDegree = 111_320;
-  const east = (lng2 - lng1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
-  return Math.hypot(east, lat2 - lat1) * metresPerDegree;
 }

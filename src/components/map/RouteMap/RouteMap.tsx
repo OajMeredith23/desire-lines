@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Activity, Place, Route } from "@/domain/types";
+import type { Activity, Place, Position, Route } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/lib/theme";
 import { BASEMAP, BLANK_STYLE, MAP_WORKER_URL } from "../mapConfig";
@@ -18,11 +18,13 @@ import {
   idFilter,
   mainArea,
   PLACE_ID,
-  placeFeature,
   placeLayer,
+  pointFeature,
   routeLayers,
   SELECTED_LAYERS,
   SOURCE_ID,
+  SPOT_ID,
+  spotLayer,
   STRANDS,
   strandPaint,
   toFeatures,
@@ -45,6 +47,8 @@ export interface RouteMapProps {
   selectedIds?: readonly string[];
   /** Marks a clicked spot. The map stays where it is. */
   place?: Place | null;
+  /** Puts a dot on the map, for a point along the selected route. */
+  spot?: Position | null;
   hoveredId?: string | null;
   /**
    * Called with the top route under the pointer and the area clicked, which other
@@ -64,6 +68,7 @@ export function RouteMap({
   activities,
   selectedIds = NONE,
   place = null,
+  spot = null,
   hoveredId = null,
   onSelect,
   onHover,
@@ -99,8 +104,10 @@ export function RouteMap({
     })) {
       map.addLayer(layer);
     }
-    map.addSource(PLACE_ID, { type: "geojson", data: placeFeature(place) });
+    map.addSource(PLACE_ID, { type: "geojson", data: pointFeature(place?.centre) });
     map.addLayer(placeLayer(readToken));
+    map.addSource(SPOT_ID, { type: "geojson", data: pointFeature(spot) });
+    map.addLayer(spotLayer(readToken));
     setStyleVersion((version) => version + 1);
   });
 
@@ -202,8 +209,15 @@ export function RouteMap({
 
   useEffect(() => {
     if (!styleVersion) return;
-    mapRef.current?.getSource<GeoJSONSource>(PLACE_ID)?.setData(placeFeature(place));
+    mapRef.current
+      ?.getSource<GeoJSONSource>(PLACE_ID)
+      ?.setData(pointFeature(place?.centre));
   }, [place, styleVersion]);
+
+  useEffect(() => {
+    if (!styleVersion) return;
+    mapRef.current?.getSource<GeoJSONSource>(SPOT_ID)?.setData(pointFeature(spot));
+  }, [spot, styleVersion]);
 
   const paintSelection = useEffectEvent((map: MapLibreMap) => {
     for (const layer of SELECTED_LAYERS) map.setFilter(layer, idFilter(selectedIds));

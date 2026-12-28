@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { filterRoutes, NO_FILTERS } from "@/domain/filterRoutes";
 import { fixtureActivities, fixtureRoutes } from "@/fixtures/routes";
@@ -15,6 +15,21 @@ test("leaves the elevation graph out when there are no heights", () => {
   rerender(<RoutePanel match={without} onBack={jest.fn()} />);
   expect(screen.queryByRole("figure")).not.toBeInTheDocument();
   expect(screen.queryByText("Elevation")).not.toBeInTheDocument();
+});
+
+test("reports the place being read out, and when that ends", () => {
+  const match = matches.find(({ route }) => route.name === "Water of Leith")!;
+  const onSpot = jest.fn();
+  const { unmount } = render(
+    <RoutePanel match={match} onBack={jest.fn()} onSpot={onSpot} />,
+  );
+  const slider = screen.getByRole("slider");
+  fireEvent.change(slider, { target: { value: slider.getAttribute("max") } });
+  const [lng, lat] = onSpot.mock.lastCall[0];
+  expect(lng).toBeCloseTo(-3.35, 2);
+  expect(lat).toBeCloseTo(55.888, 2);
+  unmount();
+  expect(onSpot).toHaveBeenLastCalledWith(null);
 });
 
 test("focuses the route name, totals its activities and goes back", async () => {

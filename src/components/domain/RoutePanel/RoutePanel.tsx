@@ -5,7 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { RouteMatch } from "@/domain/filterRoutes";
 import { formatDistance, formatDuration } from "@/domain/format";
-import type { Units } from "@/domain/types";
+import { pointAlong } from "@/domain/pointAlong";
+import type { Position, Units } from "@/domain/types";
 import { formatDay } from "@/lib/day";
 import { ActivityList } from "../ActivityList";
 import { ElevationGraph } from "../ElevationGraph";
@@ -19,6 +20,11 @@ export interface RoutePanelProps {
   backLabel?: string;
   /** Leave out when details cannot be changed, as for sample routes. */
   onSaveDetails?: RouteDetailsEditorProps["onSave"];
+  /**
+   * Called with the place being read out on the elevation graph, or null when none is.
+   * Must not change between renders.
+   */
+  onSpot?: (spot: Position | null) => void;
   units?: Units;
 }
 
@@ -28,6 +34,7 @@ export function RoutePanel({
   onBack,
   backLabel = "All routes",
   onSaveDetails,
+  onSpot,
   units,
 }: RoutePanelProps) {
   const { route, activities } = match;
@@ -36,6 +43,17 @@ export function RoutePanel({
   useEffect(() => {
     heading.current?.focus();
   }, [route.id]);
+
+  // Leaving the route ends the readout, which no event reports.
+  useEffect(() => () => onSpot?.(null), [onSpot, route.id]);
+
+  function readOut(distance: number | null) {
+    const length = route.profile?.at(-1)?.[0];
+    // As a share, because the line on the map is simplified and so a little shorter.
+    const spot =
+      distance === null || !length ? null : pointAlong(route.geometry, distance / length);
+    onSpot?.(spot);
+  }
 
   const totalDistance = activities.reduce((sum, a) => sum + a.distance, 0);
   const totalDuration = activities.reduce((sum, a) => sum + a.duration, 0);
@@ -67,7 +85,14 @@ export function RoutePanel({
         <Stat label="Total distance" value={formatDistance(totalDistance, units)} />
         <Stat label="Total time" value={formatDuration(totalDuration)} />
       </dl>
-      {route.profile && <ElevationGraph profile={route.profile} units={units} />}
+      {route.profile && (
+        <ElevationGraph
+          key={route.id}
+          profile={route.profile}
+          onRead={readOut}
+          units={units}
+        />
+      )}
       <ActivityList activities={activities} units={units} />
     </section>
   );
