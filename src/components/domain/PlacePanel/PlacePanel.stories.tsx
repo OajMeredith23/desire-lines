@@ -14,7 +14,8 @@ const meta = {
     ),
   ],
   args: {
-    activities: fixtureActivities.slice(4, 8),
+    clicked: fixtureActivities.slice(4, 6),
+    others: fixtureActivities.slice(6, 8),
     routeCount: 2,
     onBack: fn(),
     onOpen: fn(),
@@ -25,6 +26,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SeveralRoutes: Story = {};
-export const OneActivity: Story = {
-  args: { activities: fixtureActivities.slice(0, 1), routeCount: 1 },
+/** Filters hide the route that was clicked. */
+export const ClickedRouteHidden: Story = {
+  args: { clicked: [], others: fixtureActivities.slice(0, 1), routeCount: 1 },
 };

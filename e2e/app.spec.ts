@@ -101,6 +101,18 @@ test("clicking where routes meet lists every activity through that spot", async 
   await expect(page.getByRole("link", { name: /^View on Strava/ })).toHaveCount(8);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
+  // The route ridden most recently is on top, so it is the one clicked. It stays in front of the other, on the map too.
+  const cards = (name: string) =>
+    page.getByRole("list", { name, exact: true }).getByRole("article");
+  await expect(cards("This route").first()).toContainText("Morning commute");
+  await expect(cards("Also through here").first()).toContainText("Longest one yet");
+  const selected: [number, number, number] = [26, 26, 24];
+  const onClicked = await pointOnMap(page, fixtureRoutes, [-3.191, 55.9467]);
+  const onOther = await pointOnMap(page, fixtureRoutes, [-3.32, 55.9]);
+  await expect.poll(() => colourNear(page, onClicked, selected, 12)).toBe(true);
+  expect(await colourNear(page, onOther, selected, 12)).toBe(false);
+  await page.screenshot({ path: test.info().outputPath("clicked.png") });
+
   // Hovering a card, or tabbing to its link, draws its route in the brand colour.
   const brand: [number, number, number] = [184, 19, 90];
   await page.mouse.move(0, 0);

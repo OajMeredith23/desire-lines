@@ -3,6 +3,8 @@ import { ActivityCard } from "../ActivityCard";
 
 export interface ActivityListProps {
   activities: readonly ActivitySummary[];
+  /** Names the list for screen readers. */
+  label?: string;
   /** Called on pointer or keyboard focus, so the map can highlight the route. */
   onHover?: (activityId: string | null) => void;
   /** Makes each card open something. */
@@ -13,13 +15,14 @@ export interface ActivityListProps {
 
 export function ActivityList({
   activities,
+  label = "Activities",
   onHover,
   onOpen,
   autoFocusId,
   units,
 }: ActivityListProps) {
   return (
-    <ul aria-label="Activities" className="flex flex-col gap-3">
+    <ul aria-label={label} className="flex flex-col gap-3">
       {activities.map((activity) => (
         <li
           key={activity.id}

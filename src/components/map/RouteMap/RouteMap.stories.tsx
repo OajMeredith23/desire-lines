@@ -39,15 +39,16 @@ export const Selected: Story = { args: { selectedIds: ["seat-loop"] } };
 export const Spot: Story = {
   args: { selectedIds: ["seat-loop"], spot: [-3.158, 55.953] },
 };
-/** Several routes share the clicked spot, which is marked with a ring. */
+/** The clicked route is in front of the others that share the spot, marked with a ring. */
 export const Place: Story = {
   args: {
-    selectedIds: ["canal-commute", "water-of-leith"],
+    selectedIds: ["canal-commute"],
+    behindIds: ["water-of-leith"],
     place: { centre: [-3.25003, 55.92865], radius: 25 },
   },
 };
 export const Hovered: Story = { args: { hoveredId: "coast-century" } };
-/** Hovering picks out one of several selected routes. */
+/** Hovering picks out one of the routes behind. */
 export const PlaceHovered: Story = {
   args: { ...Place.args, hoveredId: "water-of-leith" },
 };
