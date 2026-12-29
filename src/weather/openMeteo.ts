@@ -1,4 +1,4 @@
-import type { Forecast, ForecastBlock } from "@/domain/forecast";
+import { SKIES, type Forecast, type ForecastBlock, type Sky } from "@/domain/forecast";
 import type { Position } from "@/domain/types";
 
 const BASE_URL = "https://api.open-meteo.com";
@@ -12,6 +12,7 @@ interface Reply {
   timezone: string;
   hourly: {
     time: number[];
+    weather_code: (number | null)[];
     precipitation_probability: (number | null)[];
     precipitation: (number | null)[];
     apparent_temperature: (number | null)[];
@@ -41,7 +42,7 @@ export async function fetchForecast(
     latitude: String(latitude),
     longitude: String(longitude),
     hourly:
-      "precipitation_probability,precipitation,apparent_temperature,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
+      "weather_code,precipitation_probability,precipitation,apparent_temperature,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
     daily: "sunrise,sunset",
     timezone: "auto",
     timeformat: "unixtime",
@@ -67,6 +68,7 @@ export function toForecast({ timezone, hourly, daily }: Reply): Forecast {
 
   const hours = hourly.time.flatMap((seconds, i) => {
     const values = {
+      code: hourly.weather_code[i],
       rainChance: hourly.precipitation_probability[i],
       rain: hourly.precipitation[i],
       feelsLike: hourly.apparent_temperature[i],
@@ -111,7 +113,7 @@ export function toForecast({ timezone, hourly, daily }: Reply): Forecast {
 function summarise(
   from: number,
   endsAt: number,
-  hours: Omit<ForecastBlock, "from" | "to">[],
+  hours: (Omit<ForecastBlock, "from" | "to" | "sky"> & { code: number })[],
 ): ForecastBlock {
   const mean = (value: (hour: (typeof hours)[number]) => number) =>
     hours.reduce((sum, hour) => sum + value(hour), 0) / hours.length;
@@ -123,6 +125,7 @@ function summarise(
     from,
     to: from + BLOCK_HOURS,
     endsAt,
+    sky: worst(hours.map((hour) => skyOf(hour.code))),
     rainChance: Math.max(...hours.map((hour) => hour.rainChance)),
     rain: Math.max(...hours.map((hour) => hour.rain)),
     feelsLike: mean((hour) => hour.feelsLike),
@@ -130,4 +133,20 @@ function summarise(
     gusts: Math.max(...hours.map((hour) => hour.gusts)),
     windFrom: ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360,
   };
+}
+
+const worst = (skies: Sky[]) =>
+  skies.reduce((a, b) => (SKIES.indexOf(b) > SKIES.indexOf(a) ? b : a));
+
+/** From the World Meteorological Organization's codes, which Open-Meteo uses. */
+function skyOf(code: number): Sky {
+  if (code >= 95) return "thunderstorms";
+  if ([56, 57, 66, 67].includes(code)) return "freezing rain";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if (code === 65 || code === 82) return "heavy rain";
+  if (code >= 61) return "rain";
+  if (code >= 51) return "drizzle";
+  if (code >= 45) return "fog";
+  if (code === 3) return "cloudy";
+  return code === 2 ? "partly cloudy" : "clear";
 }

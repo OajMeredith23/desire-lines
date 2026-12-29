@@ -17,7 +17,9 @@ test("counts down to sunset and leaves out hours that have passed", () => {
   );
   expect(screen.getByText("Sunset in 3 hours 20 minutes")).toBeInTheDocument();
   expect(rows()).toHaveLength(2);
-  expect(rows()[0]).toHaveTextContent("12–1560%, light6°18 Wfrom the west, gusts 35");
+  expect(rows()[0]).toHaveTextContent(
+    "12–15drizzle60%, light6°18 Wfrom the west, gusts 35",
+  );
 
   rerender(show(3.5));
   expect(screen.getByText("Sunset in 2 hours 30 minutes")).toBeInTheDocument();
@@ -30,7 +32,8 @@ test("starts on tomorrow when it is too late, with the sun's times", async () =>
     "aria-selected",
     "true",
   );
-  expect(screen.getByText("Sunrise 06:30, sunset 18:00")).toBeInTheDocument();
+  expect(screen.getByText("Sunrise 06:30")).toBeInTheDocument();
+  expect(screen.getByText("Sunset 18:00")).toBeInTheDocument();
   expect(rows()).toHaveLength(4);
   expect(within(rows()[1]).getByText("-1°")).toBeInTheDocument();
 

@@ -14,6 +14,7 @@ function reply(timezone: string, midnight: string, sun: [string, string]) {
     timezone,
     hourly: {
       time,
+      weather_code: each((t) => (t === wet ? 63 : 2)),
       precipitation_probability: each((t) => (t === wet ? 80 : 10)),
       precipitation: each((t) => (t === wet ? 1.2 : 0)),
       apparent_temperature: each((_, i) => i % 24),
@@ -48,12 +49,28 @@ test("groups hours into local blocks that have daylight", () => {
   // The wet hour is 14:00 to 15:00 on the clock, as London is an hour ahead of UTC.
   const wet = today.blocks.filter(({ rain }) => rain > 0);
   expect(wet).toHaveLength(1);
-  expect(wet[0]).toMatchObject({ from: 12, rainChance: 80, rain: 1.2, gusts: 45 });
+  expect(wet[0]).toMatchObject({
+    from: 12,
+    sky: "rain",
+    rainChance: 80,
+    rain: 1.2,
+    gusts: 45,
+  });
   expect(wet[0].endsAt).toBe(Date.parse("2026-06-10T14:00Z"));
   // Values at 13:00, 14:00 and 15:00.
   expect(wet[0].feelsLike).toBe(14);
   // Winds from either side of north make a north wind, not a south one.
   expect(Math.min(wet[0].windFrom, 360 - wet[0].windFrom)).toBeLessThan(10);
+});
+
+test("ice counts for more than heavier rain, and a clear hour does not hide either", () => {
+  const icy = summer();
+  // The three hours of the block from 9 to 12.
+  icy.hourly.weather_code.splice(10, 3, 0, 66, 65);
+  const sky = (from: number) =>
+    toForecast(icy)[0].blocks.find((block) => block.from === from)?.sky;
+  expect(sky(9)).toBe("freezing rain");
+  expect(sky(6)).toBe("partly cloudy");
 });
 
 test("leaves out blocks with hardly any daylight, and hours with gaps", () => {

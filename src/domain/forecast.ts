@@ -1,3 +1,18 @@
+/** What the sky does, from what matters least on a ride to what matters most. */
+export const SKIES = [
+  "clear",
+  "partly cloudy",
+  "cloudy",
+  "fog",
+  "drizzle",
+  "rain",
+  "heavy rain",
+  "snow",
+  "freezing rain",
+  "thunderstorms",
+] as const;
+export type Sky = (typeof SKIES)[number];
+
 /** The weather during about three hours of a day. */
 export interface ForecastBlock {
   /** Local hours, such as 9 and 12. */
@@ -5,6 +20,8 @@ export interface ForecastBlock {
   to: number;
   /** Milliseconds since 1970, like every moment here. */
   endsAt: number;
+  /** The worst in any hour. */
+  sky: Sky;
   /** Highest chance in any hour, as a percentage. */
   rainChance: number;
   /** Millimetres in the wettest hour. */
