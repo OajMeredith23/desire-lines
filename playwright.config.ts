@@ -9,13 +9,14 @@ const STORYBOOK = "http://localhost:6106";
 
 /**
  * Next also reads .env.local, which can hold a real key and passcode. These win over it, so
- * that no test can reach Garmin.
+ * that no test can reach Garmin. None may reach the weather service either.
  */
 const INVENTED = {
   DESIRE_LINES_LOCAL_ONLY: "1",
   DESIRE_LINES_PASSCODE: "",
   GARMIN_API_KEY: "invented",
   GARMIN_API_URL: "http://localhost:3110",
+  WEATHER_API_URL: "http://localhost:3112",
 };
 
 /** Tests run against production builds: `npm run build` and `npm run build-storybook`. */

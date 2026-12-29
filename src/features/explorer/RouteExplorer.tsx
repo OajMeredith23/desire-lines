@@ -82,6 +82,8 @@ export function RouteExplorer({
   );
   const [choice, setChoice] = useState(DEFAULT_CHOICE);
   const [ideasPage, setIdeasPage] = useState(0);
+  // Kept here, so that it stays open while looking at a route.
+  const [forecastOpen, setForecastOpen] = useState(false);
   const review = useReview(routes, activities, save);
   const canReview = canSaveDetails && review.left.length > 0;
 
@@ -234,6 +236,9 @@ export function RouteExplorer({
                 saveChoice(next);
                 setIdeasPage(0);
               }}
+              forecast={
+                sample ? undefined : { open: forecastOpen, onOpenChange: setForecastOpen }
+              }
               page={ideasPage}
               onPageChange={setIdeasPage}
               onOpen={openFromScreen}

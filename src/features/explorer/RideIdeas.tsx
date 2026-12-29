@@ -13,6 +13,7 @@ import { formatGoal } from "@/domain/rideGoal";
 import { suggestRoutes } from "@/domain/suggestRoutes";
 import type { Activity, Route } from "@/domain/types";
 import type { RideChoice } from "./rideChoice";
+import { RideForecast, type RideForecastProps } from "./RideForecast";
 
 export interface RideIdeasProps {
   routes: readonly Route[];
@@ -24,6 +25,8 @@ export interface RideIdeasProps {
   onPageChange: (page: number) => void;
   onOpen: (routeId: string) => void;
   onClose: () => void;
+  /** Leave out for sample routes, as nobody rides from where they start. */
+  forecast?: RideForecastProps;
   /** Takes focus instead of the heading, when coming back from its route. */
   autoFocusId?: string | null;
 }
@@ -38,6 +41,7 @@ export function RideIdeas({
   onPageChange,
   onOpen,
   onClose,
+  forecast,
   autoFocusId,
 }: RideIdeasProps) {
   const { goal, furtherAway, surface } = choice;
@@ -88,6 +92,7 @@ export function RideIdeas({
           checked={furtherAway}
           onCheckedChange={(next) => onChoiceChange({ ...choice, furtherAway: next })}
         />
+        {forecast && <RideForecast {...forecast} />}
       </div>
 
       <section aria-labelledby="ideas-heading" className="flex flex-col gap-4">
