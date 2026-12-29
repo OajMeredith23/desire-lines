@@ -1,16 +1,37 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { CloudSun } from "lucide-react";
 import { Forecast } from "@/components/domain/Forecast";
 import { Button } from "@/components/ui/Button";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Forecast as Days } from "@/domain/forecast";
 
 const TICK = 15_000;
 const REFRESH = 30 * 60_000;
 
-/** Loads the forecast by itself, so that ideas never wait for it or fail with it. */
-export function RideForecast() {
+export interface RideForecastProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+/** The weather, for those who want it. Nothing is asked of the weather service until then. */
+export function RideForecast({ open, onOpenChange }: RideForecastProps) {
+  return (
+    <Disclosure
+      title="Forecast"
+      icon={<CloudSun />}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      <LoadedForecast />
+    </Disclosure>
+  );
+}
+
+/** Loads by itself, so that ideas never wait for it or fail with it. */
+function LoadedForecast() {
   const [forecast, setForecast] = useState<Days | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [now, setNow] = useState(() => Date.now());
@@ -52,13 +73,8 @@ export function RideForecast() {
   }
 
   return (
-    <section aria-labelledby="forecast-heading" className="flex flex-col gap-2">
-      <div>
-        <h3 id="forecast-heading" className="text-lg font-semibold">
-          Forecast
-        </h3>
-        <p className="text-sm text-text-muted">Around your usual start</p>
-      </div>
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-text-muted">Around your usual start</p>
       {/* An earlier forecast is still useful when a newer one cannot be loaded. */}
       {forecast ? (
         <Forecast forecast={forecast} now={now} />
@@ -79,6 +95,6 @@ export function RideForecast() {
           </>
         )
       )}
-    </section>
+    </div>
   );
 }

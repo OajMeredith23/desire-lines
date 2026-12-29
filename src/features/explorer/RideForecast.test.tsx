@@ -23,9 +23,18 @@ afterEach(() => {
 const wait = (milliseconds: number) =>
   act(() => jest.advanceTimersByTimeAsync(milliseconds));
 
+test("asks for nothing while closed", async () => {
+  const onOpenChange = jest.fn();
+  render(<RideForecast open={false} onOpenChange={onOpenChange} />);
+  await wait(31 * MINUTE);
+  expect(ask).not.toHaveBeenCalled();
+  act(() => screen.getByRole("button", { name: "Forecast" }).click());
+  expect(onOpenChange).toHaveBeenCalledWith(true);
+});
+
 test("explains a failure, and can try again", async () => {
   ask.mockResolvedValueOnce(answer(false)).mockResolvedValue(answer(true));
-  render(<RideForecast />);
+  render(<RideForecast open onOpenChange={jest.fn()} />);
   expect(screen.getByText("Loading the forecast")).toBeInTheDocument();
   await wait(0);
   expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
@@ -36,7 +45,7 @@ test("explains a failure, and can try again", async () => {
 
 test("counts down, asks again after half an hour and survives a failure then", async () => {
   ask.mockResolvedValueOnce(answer(true)).mockResolvedValue(answer(false));
-  render(<RideForecast />);
+  render(<RideForecast open onOpenChange={jest.fn()} />);
   await wait(0);
   await wait(20 * MINUTE);
   expect(screen.getByText("Sunset in 5 hours 40 minutes")).toBeInTheDocument();

@@ -52,8 +52,11 @@ test.describe("the forecast", () => {
           timezone: "UTC",
           hourly: {
             time,
+            weather_code: time.map(
+              (_, i) => [0, 2, 45, 63, 82, 95][Math.floor(i / 3) % 6],
+            ),
             precipitation_probability: all(60),
-            precipitation: all(0.3),
+            precipitation: all(1.3),
             apparent_temperature: all(11),
             wind_speed_10m: all(18),
             wind_gusts_10m: all(35),
@@ -75,6 +78,11 @@ test.describe("the forecast", () => {
     working = false;
     await page.clock.setFixedTime("2026-06-10T14:20:00Z");
     await page.getByRole("button", { name: "Where shall I ride?" }).click();
+    const bar = page.getByRole("button", { name: "Forecast" });
+    await expect(bar).toHaveAttribute("aria-expanded", "false");
+    await page.screenshot({ path: test.info().outputPath("closed.png") });
+    expect(asked).toEqual([]);
+    await bar.click();
     await expect(page.getByText("The forecast could not be loaded.")).toBeVisible();
     await expect(page.getByRole("article").first()).toBeVisible();
 
@@ -82,16 +90,21 @@ test.describe("the forecast", () => {
     await page.getByRole("button", { name: "Try again" }).click();
     await expect(page.getByText("Sunset in 6 hours 40 minutes")).toBeVisible();
     await expect(
-      page.getByRole("row", { name: /^12–15 60%, light 11° 18/ }),
+      page.getByRole("row", { name: /^12–15 \S.* 60%, moderate 11° 18/ }),
     ).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.screenshot({ path: test.info().outputPath("forecast.png") });
-    await page.setViewportSize({ width: 360, height: 740 });
+    await page.setViewportSize({ width: 360, height: 900 });
     await page.getByRole("heading", { name: "Forecast" }).scrollIntoViewIfNeeded();
     await page.screenshot({
       path: test.info().outputPath("phone.png"),
       fullPage: true,
     });
+
+    // Still open after looking at a route.
+    await page.getByRole("article").first().getByRole("button").click();
+    await page.getByRole("button", { name: "Ride ideas" }).click();
+    await expect(page.getByText("Sunset in 6 hours 40 minutes")).toBeVisible();
 
     // The service learns the place only to one decimal.
     for (const url of asked) {

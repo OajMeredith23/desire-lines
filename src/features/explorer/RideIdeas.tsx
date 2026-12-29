@@ -13,7 +13,7 @@ import { formatGoal } from "@/domain/rideGoal";
 import { suggestRoutes } from "@/domain/suggestRoutes";
 import type { Activity, Route } from "@/domain/types";
 import type { RideChoice } from "./rideChoice";
-import { RideForecast } from "./RideForecast";
+import { RideForecast, type RideForecastProps } from "./RideForecast";
 
 export interface RideIdeasProps {
   routes: readonly Route[];
@@ -26,7 +26,7 @@ export interface RideIdeasProps {
   onOpen: (routeId: string) => void;
   onClose: () => void;
   /** Leave out for sample routes, as nobody rides from where they start. */
-  withForecast?: boolean;
+  forecast?: RideForecastProps;
   /** Takes focus instead of the heading, when coming back from its route. */
   autoFocusId?: string | null;
 }
@@ -41,7 +41,7 @@ export function RideIdeas({
   onPageChange,
   onOpen,
   onClose,
-  withForecast = false,
+  forecast,
   autoFocusId,
 }: RideIdeasProps) {
   const { goal, furtherAway, surface } = choice;
@@ -78,25 +78,21 @@ export function RideIdeas({
         <h2 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">
           Where shall I ride?
         </h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <RideGoalPicker
-              value={goal}
-              onValueChange={(next) => onChoiceChange({ ...choice, goal: next })}
-            />
-            <SurfacePicker
-              withAny
-              value={surface}
-              onValueChange={(next) => onChoiceChange({ ...choice, surface: next })}
-            />
-            <Checkbox
-              label="Include routes that start further away"
-              checked={furtherAway}
-              onCheckedChange={(next) => onChoiceChange({ ...choice, furtherAway: next })}
-            />
-          </div>
-          {withForecast && <RideForecast />}
-        </div>
+        <RideGoalPicker
+          value={goal}
+          onValueChange={(next) => onChoiceChange({ ...choice, goal: next })}
+        />
+        <SurfacePicker
+          withAny
+          value={surface}
+          onValueChange={(next) => onChoiceChange({ ...choice, surface: next })}
+        />
+        <Checkbox
+          label="Include routes that start further away"
+          checked={furtherAway}
+          onCheckedChange={(next) => onChoiceChange({ ...choice, furtherAway: next })}
+        />
+        {forecast && <RideForecast {...forecast} />}
       </div>
 
       <section aria-labelledby="ideas-heading" className="flex flex-col gap-4">

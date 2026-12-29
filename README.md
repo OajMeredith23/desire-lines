@@ -38,12 +38,12 @@ the routes you have marked as road, or as gravel. Only routes that start within 
 where most of your rides begin are offered, unless you include those further away. The rules
 are in `src/domain/suggestRoutes.ts`.
 
-Beside the choices is the forecast for today and tomorrow, in blocks of three hours of
+Open **Forecast** there to see the weather for today and tomorrow, in blocks of three hours of
 daylight. It never changes which routes are offered. It comes from
-[Open-Meteo](https://open-meteo.com), which is free for personal use and needs no key. To get
-it, the computer running the app sends the place where most of your rides begin, rounded to
-0.1 of a degree, which is up to about 7 km away in the UK. Nothing else about your rides is
-sent.
+[Open-Meteo](https://open-meteo.com), which is free for personal use and needs no key. When
+you open it, the computer running the app sends the place where most of your rides begin,
+rounded to 0.1 of a degree, which is up to about 7 km away in the UK. Nothing else about your
+rides is sent.
 
 ## Favourites, names and notes
 
