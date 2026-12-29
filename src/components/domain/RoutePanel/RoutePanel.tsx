@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { RouteMatch } from "@/domain/filterRoutes";
 import { formatDistance, formatDuration } from "@/domain/format";
@@ -20,6 +20,8 @@ export interface RoutePanelProps {
   backLabel?: string;
   /** Leave out when details cannot be changed, as for sample routes. */
   onSaveDetails?: RouteDetailsEditorProps["onSave"];
+  /** Where to download the route from. Leave out when there is no recording of it. */
+  gpxUrl?: string;
   /**
    * Called with the place being read out on the elevation graph, or null when none is.
    * Must not change between renders.
@@ -34,6 +36,7 @@ export function RoutePanel({
   onBack,
   backLabel = "All routes",
   onSaveDetails,
+  gpxUrl,
   onSpot,
   units,
 }: RoutePanelProps) {
@@ -96,6 +99,14 @@ export function RoutePanel({
           onRead={readOut}
           units={units}
         />
+      )}
+      {gpxUrl && (
+        <Button asChild className="self-start">
+          <a href={gpxUrl} download>
+            <Download aria-hidden className="size-4" />
+            Download GPX
+          </a>
+        </Button>
       )}
       <ActivityList activities={activities} units={units} />
     </section>

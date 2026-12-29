@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -80,6 +80,16 @@ test("the first sync replaces the sample routes, and the next adds new ones", as
   // An open route stays open while the list behind it grows.
   await page.getByRole("button", { name: /Invented ride 1/ }).click();
   await expect(page.getByRole("figure")).toContainText("One main climb of 200 m");
+
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download GPX" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("Invented ride 1.gpx");
+  const gpx = await readFile(await download.path(), "utf8");
+  expect(gpx).toContain('<trkpt lat="39.700000" lon="2.700000"><ele>220.0</ele></trkpt>');
+  expect(gpx).not.toContain("<time>");
+  await page.screenshot({ path: test.info().outputPath("gpx.png") });
+
   ids = [2, 1];
   await sync.click();
   await expect(page.getByRole("status")).toHaveText("2 routes, 2 activities");

@@ -47,6 +47,17 @@ test("reports the place being read out, and when that ends", () => {
   expect(onSpot).toHaveBeenLastCalledWith(null);
 });
 
+test("offers a download only when there is one", () => {
+  const [match] = matches;
+  const { rerender } = render(<RoutePanel match={match} onBack={jest.fn()} />);
+  expect(screen.queryByRole("link", { name: "Download GPX" })).not.toBeInTheDocument();
+  rerender(<RoutePanel match={match} onBack={jest.fn()} gpxUrl="/routes/a/gpx" />);
+  expect(screen.getByRole("link", { name: "Download GPX" })).toHaveAttribute(
+    "href",
+    "/routes/a/gpx",
+  );
+});
+
 test("focuses the route name, totals its activities and goes back", async () => {
   const [match] = matches;
   const onBack = jest.fn();

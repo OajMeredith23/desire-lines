@@ -23,6 +23,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ManyActivities: Story = {};
+/** Imported routes can be sent to a bike computer. */
+export const Downloadable: Story = { args: { gpxUrl: "#" } };
 export const OneActivity: Story = {
   args: { match: { ...matches[0], activities: matches[0].activities.slice(0, 1) } },
 };
