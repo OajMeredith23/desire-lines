@@ -1,3 +1,4 @@
+import { createServer, type Server } from "node:http";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { blankBasemap, coloursOnMap, mapReady } from "./helpers";
@@ -29,4 +30,74 @@ test("links each activity to Garmin Connect", async ({ page }) => {
     "href",
     "https://connect.garmin.com/app/activity/3",
   );
+});
+
+test.describe("the forecast", () => {
+  let weather: Server;
+  let working: boolean;
+  const asked: string[] = [];
+
+  test.beforeAll(async () => {
+    // Stands in for Open-Meteo. The port matches WEATHER_API_URL in playwright.config.ts.
+    weather = createServer((request, response) => {
+      asked.push(request.url ?? "");
+      if (!working) return void response.writeHead(500).end();
+      const midnight = Date.parse("2026-06-10T00:00Z") / 1000;
+      const time = Array.from({ length: 72 }, (_, i) => midnight + i * 3600);
+      const all = (value: number) => time.map(() => value);
+      const days = [0, 1, 2].map((day) => midnight + day * 86_400);
+      response.setHeader("Content-Type", "application/json");
+      response.end(
+        JSON.stringify({
+          timezone: "UTC",
+          hourly: {
+            time,
+            precipitation_probability: all(60),
+            precipitation: all(0.3),
+            apparent_temperature: all(11),
+            wind_speed_10m: all(18),
+            wind_gusts_10m: all(35),
+            wind_direction_10m: all(270),
+          },
+          daily: {
+            time: days,
+            sunrise: days.map((day) => day + 6 * 3600),
+            sunset: days.map((day) => day + 21 * 3600),
+          },
+        }),
+      );
+    });
+    await new Promise<void>((resolve) => weather.listen(3112, "localhost", resolve));
+  });
+  test.afterAll(() => new Promise((resolve) => weather.close(resolve)));
+
+  test("ideas work without it, and it shows once it can be loaded", async ({ page }) => {
+    working = false;
+    await page.clock.setFixedTime("2026-06-10T14:20:00Z");
+    await page.getByRole("button", { name: "Where shall I ride?" }).click();
+    await expect(page.getByText("The forecast could not be loaded.")).toBeVisible();
+    await expect(page.getByRole("article").first()).toBeVisible();
+
+    working = true;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText("Sunset in 6 hours 40 minutes")).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: /^12–15 60%, light 11° 18/ }),
+    ).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath("forecast.png") });
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.getByRole("heading", { name: "Forecast" }).scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: test.info().outputPath("phone.png"),
+      fullPage: true,
+    });
+
+    // The service learns the place only to one decimal.
+    for (const url of asked) {
+      const query = new URL(url, "http://localhost").searchParams;
+      expect(query.get("latitude")).toMatch(/^-?\d+(\.\d)?$/);
+      expect(query.get("longitude")).toMatch(/^-?\d+(\.\d)?$/);
+    }
+  });
 });

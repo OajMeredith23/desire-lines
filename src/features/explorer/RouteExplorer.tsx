@@ -234,6 +234,7 @@ export function RouteExplorer({
                 saveChoice(next);
                 setIdeasPage(0);
               }}
+              withForecast={!sample}
               page={ideasPage}
               onPageChange={setIdeasPage}
               onOpen={openFromScreen}
