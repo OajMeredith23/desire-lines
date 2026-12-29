@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { saveRouteDetails } from "@/features/explorer/saveRouteDetails";
 import { syncGarmin } from "@/features/explorer/syncGarmin";
 import { GET } from "@/app/route-details/route";
+import { GET as getGpx } from "@/app/routes/[id]/gpx/route";
 import { forgetDevices, signIn } from "./actions";
 
 const jar = new Map<string, string>();
@@ -53,6 +54,8 @@ test("without the passcode every action and download is refused", async () => {
   expect((await syncGarmin()).problem).toMatch(/passcode/);
   expect(await saveRouteDetails("route-1", { favourite: true })).toMatch(/passcode/);
   expect((await GET()).status).toBe(401);
+  const route = { params: Promise.resolve({ id: "route-1" }) };
+  expect((await getGpx(new Request("http://localhost"), route)).status).toBe(401);
   await forgetDevices();
   expect(mockReplaceKey).not.toHaveBeenCalled();
   expect(mockReached).not.toHaveBeenCalled();
