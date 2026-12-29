@@ -52,6 +52,7 @@ test("nothing private is sent without the passcode", async ({ page, request }) =
   const download = await request.get("/route-details");
   expect(download.status()).toBe(401);
   expect(await download.text()).toMatch(/needs the passcode/);
+  expect((await request.get("/routes/route-garmin-1/gpx")).status()).toBe(401);
 
   // The same look at the page does find them once signed in.
   await signIn(page);

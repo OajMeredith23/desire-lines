@@ -299,6 +299,11 @@ export function RouteExplorer({
                   match={openRoute}
                   onBack={goBack}
                   onSpot={setSpot}
+                  gpxUrl={
+                    sample
+                      ? undefined
+                      : `/routes/${encodeURIComponent(openRoute.route.id)}/gpx`
+                  }
                   backLabel={
                     openedFrom
                       ? SCREEN_NAMES[openedFrom.screen]

@@ -51,6 +51,15 @@ A copy is kept in `.data/backups` for each of the last 30 days with a change. Fo
 somewhere else, use **Download favourites and notes** below the route list. To restore one,
 stop the app, replace `.data/route-details.json` with it, then start the app again.
 
+## Follow a route on a bike computer
+
+Open a route and press **Download GPX**. Import the file into Garmin Connect as a course, then
+send the course to your device.
+
+The file holds the full recording of the most recent ride on that route, with heights. It leaves
+out times, heart rate and other sensor data. It does show where the ride began and ended, so
+think before sharing one that starts at home.
+
 ## Open it from other devices
 
 `npm run dev` and `npm start` accept connections only from the computer they run on. Started any
